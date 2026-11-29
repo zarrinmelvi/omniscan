@@ -69,7 +69,6 @@
 								<span class="aa-dup-id">#{{ duplicateRecord.id }}</span>
 								<span class="aa-dup-name">{{ duplicateRecord.name }}</span>
 								<span v-if="duplicateRecord.scientific_name" class="aa-dup-sci">{{ duplicateRecord.scientific_name }}</span>
-								<span v-if="duplicateRecord.is_predefined" class="aa-dup-badge">Predefined</span>
 								<span class="aa-dup-count">{{ duplicateRecord.mapping_count }} mappings</span>
 							</div>
 							<div class="aa-dup-actions">
@@ -201,7 +200,6 @@ interface AllergenRow {
 	id: number
 	name: string
 	scientific_name: string
-	is_predefined: boolean
 	mapping_count: number
 	aliases?: string[]
 	mappings?: Array<{ id: number; scientific_term: string; simplified_term: string }>
@@ -656,11 +654,6 @@ function onDiscard(): void {
 .aa-dup-id { color: #94a3b8; font-weight: 600; font-size: 0.8rem; }
 .aa-dup-name { font-weight: 700; color: #0f172a; }
 .aa-dup-sci { color: #64748b; }
-.aa-dup-badge {
-	padding: 2px 8px; border-radius: 9999px;
-	background: #dbeafe; color: #1d4ed8;
-	font-size: 0.72rem; font-weight: 700;
-}
 .aa-dup-count { color: #64748b; margin-left: auto; white-space: nowrap; }
 .aa-dup-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .aa-btn-edit-existing {

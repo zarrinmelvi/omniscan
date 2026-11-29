@@ -141,12 +141,6 @@
 						</div>
 					</div>
 
-					<!-- ── Predefined checkbox ── -->
-					<label v-if="!duplicateRecord" class="aa-check-row">
-						<input v-model="isPredefined" type="checkbox" class="aa-checkbox" />
-						<span>Predefined (core seed allergen)</span>
-					</label>
-
 					<!-- ── API error ── -->
 					<div v-if="saveError" class="aa-api-error">
 						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
@@ -250,9 +244,6 @@ const aliasInputEl        = ref<HTMLInputElement | null>(null)
 const aliasError          = ref<string | null>(null)
 const suggestedAliases    = ref<string[]>([])
 
-// Predefined
-const isPredefined        = ref(false)
-
 // Duplicate detection
 const duplicateRecord     = ref<AllergenRow | null>(null)
 
@@ -278,7 +269,6 @@ function resetState(): void {
 	aliasInput.value          = ''
 	aliasError.value          = null
 	suggestedAliases.value    = []
-	isPredefined.value        = false
 	duplicateRecord.value     = null
 	suggestions.value         = []
 	dropdownOpen.value        = false
@@ -484,7 +474,6 @@ async function executeCreate(): Promise<void> {
 				body: {
 					name,
 					scientific_name: scientificName.value.trim(),
-					is_predefined:   isPredefined.value,
 				},
 				isAdmin: true,
 			},
@@ -740,13 +729,6 @@ function onDiscard(): void {
 	transition: color .12s;
 }
 .aa-btn-add-all:hover { color: #00753a; }
-
-/* Predefined checkbox */
-.aa-check-row {
-	display: flex; align-items: center; gap: 8px;
-	font-size: 0.85rem; color: #334155; cursor: pointer;
-}
-.aa-checkbox { width: 16px; height: 16px; cursor: pointer; accent-color: #008744; }
 
 /* API error */
 .aa-api-error {

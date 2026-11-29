@@ -78,7 +78,6 @@
 								<th>ALLERGEN</th>
 								<th>SCIENTIFIC NAME</th>
 								<th>MAPPINGS</th>
-								<th>SOURCE</th>
 								<th>UPDATED</th>
 								<th class="col-actions">ACTIONS</th>
 							</tr>
@@ -101,11 +100,6 @@
 								<td class="cell-allergen">{{ item.name }}</td>
 								<td class="cell-aliases">{{ item.scientific_name || '—' }}</td>
 								<td><span class="count-chip">{{ item.mapping_count }}</span></td>
-								<td>
-									<span class="source-badge" :class="item.is_predefined ? 'src-seed' : 'src-custom'">
-										{{ item.is_predefined ? 'Predefined' : 'Custom' }}
-									</span>
-								</td>
 								<td class="cell-updated">{{ formatDate(item.updated_at) }}</td>
 								<td class="col-actions">
 									<div class="actions-row">
@@ -588,11 +582,6 @@
 								<span class="field-hint">Press Enter or comma to add. These become ingredient mappings linked to this allergen.</span>
 								<p v-if="aliasError" class="modal-error">{{ aliasError }}</p>
 							</div>
-
-							<label class="field-check">
-								<input v-model="form.is_predefined" type="checkbox" />
-								<span>Predefined (core seed allergen)</span>
-							</label>
 						</template>
 
 						<!-- Halal certifier form -->
@@ -816,7 +805,6 @@ interface AllergenRow {
 	id: number
 	name: string
 	scientific_name: string
-	is_predefined: boolean
 	mapping_count: number
 	updated_at: string
 	mappings?: AllergenMapping[]
@@ -1635,7 +1623,7 @@ function openEditModal(item: any): void {
 	editingId.value = item.id
 	modalError.value = null
 	if (activeTab.value === 'allergen') {
-		form.value = { name: item.name, scientific_name: item.scientific_name, is_predefined: item.is_predefined }
+		form.value = { name: item.name, scientific_name: item.scientific_name }
 		const loaded: string[] = Array.isArray(item.aliases)
 			? item.aliases
 			: Array.isArray(item.mappings)
@@ -1983,9 +1971,6 @@ td {
 .halal-badge.halal-ok { background: #dcfce7; color: #15803d; }
 .halal-badge.halal-no { background: #fee2e2; color: #b91c1c; }
 .halal-badge.halal-doubt { background: #fef3c7; color: #b45309; }
-.source-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; }
-.source-badge.src-seed { background: #e0f2fe; color: #0284c7; }
-.source-badge.src-custom { background: #f1f5f9; color: #64748b; }
 
 .actions-row { display: flex; align-items: center; gap: 8px; }
 .btn-edit { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #e2e8f0; color: #1e293b; border-radius: 20px; padding: 6px 14px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: background-color 0.15s ease; white-space: nowrap; }

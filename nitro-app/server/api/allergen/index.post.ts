@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
 	requireAdminAuth(event)
 
 	const body = (await readBody(event).catch(() => null)) as
-		| { name?: string; scientific_name?: string; is_predefined?: boolean }
+		| { name?: string; scientific_name?: string }
 		| null
 
 	if (!body?.name || typeof body.name !== 'string') {
@@ -28,7 +28,7 @@ export default defineEventHandler(async (event) => {
 			data: {
 				name,
 				scientific_name: (body.scientific_name ?? '').trim(),
-				is_predefined: body.is_predefined ?? false,
+				is_predefined: false,
 			},
 		})
 		return { success: true, allergen }

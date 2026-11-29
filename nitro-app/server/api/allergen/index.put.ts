@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
 	requireAdminAuth(event)
 
 	const body = (await readBody(event).catch(() => null)) as
-		| { id?: number; name?: string; scientific_name?: string; is_predefined?: boolean }
+		| { id?: number; name?: string; scientific_name?: string }
 		| null
 
 	if (!body?.id || Number.isNaN(Number(body.id))) {
@@ -35,7 +35,6 @@ export default defineEventHandler(async (event) => {
 			data: {
 				...(body.name !== undefined ? { name: body.name.trim() } : {}),
 				...(body.scientific_name !== undefined ? { scientific_name: body.scientific_name.trim() } : {}),
-				...(body.is_predefined !== undefined ? { is_predefined: body.is_predefined } : {}),
 			},
 		})
 		return { success: true, allergen }

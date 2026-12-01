@@ -2438,6 +2438,26 @@ body.dark .product-row--highlight td:first-child {
 	border-left-color: #22c55e;
 }
 
+html.ion-palette-dark .product-row--highlight .product-name-text,
+body.dark .product-row--highlight .product-name-text {
+	color: #ffffff;
+}
+
+html.ion-palette-dark .product-row--highlight .product-allergens,
+body.dark .product-row--highlight .product-allergens {
+	color: #bbf7d0;
+}
+
+html.ion-palette-dark .product-row--highlight .cell-id,
+body.dark .product-row--highlight .cell-id {
+	color: #86efac;
+}
+
+html.ion-palette-dark .product-row--highlight .product-cell-usage,
+body.dark .product-row--highlight .product-cell-usage {
+	color: #d1fae5;
+}
+
 /* ── Dark mode: entire data table ── */
 
 html.ion-palette-dark .manage-product-data,

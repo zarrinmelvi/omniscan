@@ -1,7 +1,8 @@
 <template>
-	<ion-modal :is-open="isOpen" :backdrop-dismiss="false" class="cp-modal">
-		<ion-content class="cp-content">
-			<div class="cp-wrap">
+	<Teleport to="body">
+		<div v-if="isOpen" class="cp-backdrop" @click.self="requestClose">
+			<div class="cp-panel" role="dialog" aria-modal="true">
+				<div class="cp-wrap">
 
 				<!-- Header -->
 				<div class="cp-header">
@@ -146,13 +147,13 @@
 				</template>
 
 			</div>
-		</ion-content>
-	</ion-modal>
+			</div>
+		</div>
+	</Teleport>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
-import { IonModal, IonContent } from '@ionic/vue'
 import { apiFetch, ApiError } from '@/utils/api'
 
 const props = defineProps<{
@@ -250,16 +251,32 @@ function requestClose(): void {
 </script>
 
 <style scoped>
-.cp-modal {
-	--height: auto;
-	--max-height: 90vh;
-	--border-radius: 20px;
-	--backdrop-opacity: 0.55;
+/* ── Overlay ── */
+.cp-backdrop {
+	position: fixed;
+	inset: 0;
+	background: rgba(15, 23, 42, 0.55);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 1200;
+	padding: 24px;
 }
 
-.cp-content { --background: #ffffff; }
-html.ion-palette-dark .cp-content,
-body.dark .cp-content { --background: #1e293b; }
+.cp-panel {
+	background: #ffffff;
+	border-radius: 20px;
+	width: 100%;
+	max-width: 420px;
+	max-height: 90vh;
+	overflow-y: auto;
+	box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+html.ion-palette-dark .cp-panel,
+body.dark .cp-panel {
+	background: #1e293b;
+}
 
 .cp-wrap {
 	display: flex;

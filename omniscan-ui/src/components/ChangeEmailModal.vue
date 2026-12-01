@@ -1,7 +1,8 @@
 <template>
-	<ion-modal :is-open="isOpen" :backdrop-dismiss="false" class="ce-modal">
-		<ion-content class="ce-content">
-			<div class="ce-wrap">
+	<Teleport to="body">
+		<div v-if="isOpen" class="ce-backdrop" @click.self="requestClose">
+			<div class="ce-panel" role="dialog" aria-modal="true">
+				<div class="ce-wrap">
 
 				<!-- Header row -->
 				<div class="ce-header">
@@ -107,13 +108,13 @@
 				</template>
 
 			</div>
-		</ion-content>
-	</ion-modal>
+			</div>
+		</div>
+	</Teleport>
 </template>
 
 <script setup lang="ts">
 import { ref, watch, nextTick } from 'vue'
-import { IonModal, IonContent } from '@ionic/vue'
 import { apiFetch, ApiError } from '@/utils/api'
 
 const props = defineProps<{ isOpen: boolean }>()
@@ -290,18 +291,31 @@ function requestClose(): void {
 </script>
 
 <style scoped>
-.ce-modal {
-	--height: auto;
-	--max-height: 90vh;
-	--border-radius: 20px;
-	--backdrop-opacity: 0.55;
+/* ── Overlay ── */
+.ce-backdrop {
+	position: fixed;
+	inset: 0;
+	background: rgba(15, 23, 42, 0.55);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 1200;
+	padding: 24px;
 }
 
-.ce-content { --background: #ffffff; }
+.ce-panel {
+	background: #ffffff;
+	border-radius: 20px;
+	width: 100%;
+	max-width: 420px;
+	max-height: 90vh;
+	overflow-y: auto;
+	box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
 
-html.ion-palette-dark .ce-content,
-body.dark .ce-content {
-	--background: #1e293b;
+html.ion-palette-dark .ce-panel,
+body.dark .ce-panel {
+	background: #1e293b;
 }
 
 .ce-wrap {

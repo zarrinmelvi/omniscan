@@ -1,7 +1,7 @@
 import { defineEventHandler, readBody, createError } from 'h3'
 import { prisma } from '../../lib/prisma'
 
-const USERNAME_RE = /^[a-zA-Z0-9_]{3,20}$/
+const USERNAME_RE = /^[a-zA-Z0-9_]{4,15}$/
 
 export default defineEventHandler(async (event) => {
 	const body = await readBody(event).catch(() => null)
@@ -22,7 +22,7 @@ export default defineEventHandler(async (event) => {
 	if (!USERNAME_RE.test(normalizedUsername)) {
 		return {
 			available: false,
-			message: 'Username must be 3-20 characters, letters, numbers, and underscores only.',
+			message: 'Username must be 4–15 characters, letters, numbers, and underscores only.',
 			isFormatError: true,
 		}
 	}

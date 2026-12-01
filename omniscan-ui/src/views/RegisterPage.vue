@@ -624,6 +624,13 @@ async function checkUsernameAvailability(value: string) {
 		}
 		return
 	}
+
+	// If the format is invalid, clear validation — the existing format error message covers it.
+	const USERNAME_RE = /^[a-zA-Z0-9_]{4,15}$/
+	if (!USERNAME_RE.test(trimmedUsername)) {
+		usernameValidation.value = { isChecking: false, isAvailable: null, message: '', lastChecked: '' }
+		return
+	}
 	
 	// Check if already checked this username
 	if (usernameValidation.value.lastChecked === trimmedUsername && usernameValidation.value.isAvailable !== null) {

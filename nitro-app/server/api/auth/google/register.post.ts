@@ -77,9 +77,9 @@ export default defineEventHandler(async (event) => {
 	}
 
 	// Validate username format
-	const USERNAME_RE = /^[a-zA-Z0-9_]{3,20}$/
+	const USERNAME_RE = /^[a-zA-Z0-9_]{4,15}$/
 	if (!USERNAME_RE.test(username.trim())) {
-		throw createError({ statusCode: 400, statusMessage: 'Username must be 3-20 characters, letters, numbers, and underscores only.' })
+		throw createError({ statusCode: 400, statusMessage: 'Username must be 4–15 characters, letters, numbers, and underscores only.' })
 	}
 
 	// Validate gender

@@ -378,7 +378,7 @@
 		<button class="cdm-action-btn" :disabled="!!actionLoading" @click="sendVerification">
 			<svg v-if="actionLoading === 'verify'" class="cdm-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
 			<svg v-else width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg>
-			{{ actionLoading === 'verify' ? 'Sending…' : 'Resend Verification Email' }}
+			{{ actionLoading === 'verify' ? 'Sending…' : 'Send Email Change Link' }}
 		</button>
 	</div>
 	<transition name="cdm-toast-fade">
@@ -781,12 +781,12 @@ async function sendVerification(): Promise<void> {
 	actionLoading.value = 'verify'
 	try {
 		const res = await apiFetch<{ success: boolean; message: string }>(
-			'/api/admin/users/' + userId + '/send-verification',
+			'/api/admin/users/' + userId + '/send-email-change-code',
 			{ method: 'POST', isAdmin: true },
 		)
 		showActionToast(res.message)
 	} catch (err) {
-		showActionToast(err instanceof ApiError ? err.message : 'Failed to send verification email.', true)
+		showActionToast(err instanceof ApiError ? err.message : 'Failed to send email-change code.', true)
 	} finally {
 		actionLoading.value = null
 	}
@@ -1411,6 +1411,16 @@ td {
 .cdm-action-toast--error { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
 .cdm-toast-fade-enter-active, .cdm-toast-fade-leave-active { transition: opacity .25s; }
 .cdm-toast-fade-enter-from, .cdm-toast-fade-leave-to { opacity: 0; }
+
+/* ── Dark mode: Admin Actions ── */
+html.ion-palette-dark .cdm-actions-section,
+body.dark .cdm-actions-section { border-top-color: #334155; }
+html.ion-palette-dark .cdm-actions-header,
+body.dark .cdm-actions-header { color: #94a3b8; }
+html.ion-palette-dark .cdm-action-btn,
+body.dark .cdm-action-btn { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+html.ion-palette-dark .cdm-action-btn:hover:not(:disabled),
+body.dark .cdm-action-btn:hover:not(:disabled) { background: #263548; border-color: #475569; }
 
 /* ── Spinner animation ── */
 @keyframes cdm-spin { to { transform: rotate(360deg); } }

@@ -2437,6 +2437,130 @@ html.ion-palette-dark .product-row--highlight td:first-child,
 body.dark .product-row--highlight td:first-child {
 	border-left-color: #22c55e;
 }
+
+/* ── Dark mode: entire data table ── */
+
+html.ion-palette-dark .manage-product-data,
+body.dark .manage-product-data { background-color: #0f172a; color: #e2e8f0; }
+
+html.ion-palette-dark .tab-button,
+body.dark .tab-button { background: #1e293b; border-color: #334155; color: #94a3b8; }
+
+html.ion-palette-dark .tab-button:hover,
+body.dark .tab-button:hover { background: #263548; color: #e2e8f0; }
+
+html.ion-palette-dark .content-card,
+body.dark .content-card { background: #1e293b; border-color: #334155; }
+
+html.ion-palette-dark .search-box,
+body.dark .search-box { background: #0f172a; border-color: #334155; }
+
+html.ion-palette-dark .search-box input,
+body.dark .search-box input { color: #e2e8f0; }
+
+/* Table th / td */
+html.ion-palette-dark th,
+body.dark th { background: #0f172a; border-bottom-color: #334155; }
+
+html.ion-palette-dark td,
+body.dark td { border-bottom-color: #1e293b; }
+
+/* Product name + meta */
+html.ion-palette-dark .product-name-text,
+body.dark .product-name-text { color: #f1f5f9; }
+
+html.ion-palette-dark .product-cell-usage,
+body.dark .product-cell-usage { color: #94a3b8; }
+
+html.ion-palette-dark .product-allergens,
+body.dark .product-allergens { color: #64748b; }
+
+/* Allergen dictionary cells */
+html.ion-palette-dark .cell-allergen,
+body.dark .cell-allergen { color: #f1f5f9; }
+
+html.ion-palette-dark .cell-aliases,
+body.dark .cell-aliases { color: #94a3b8; }
+
+html.ion-palette-dark .scientific-term,
+body.dark .scientific-term { color: #e2e8f0; }
+
+html.ion-palette-dark .simplified-term,
+body.dark .simplified-term { color: #94a3b8; }
+
+html.ion-palette-dark .cell-id,
+body.dark .cell-id { color: #64748b; }
+
+/* Action buttons */
+html.ion-palette-dark .btn-edit,
+body.dark .btn-edit { background: #263548; border-color: #334155; color: #e2e8f0; }
+
+html.ion-palette-dark .btn-edit:hover,
+body.dark .btn-edit:hover { background: #334155; }
+
+html.ion-palette-dark .btn-delete,
+body.dark .btn-delete { background: #263548; border-color: #7f1d1d; }
+
+/* Allergen group header */
+html.ion-palette-dark .allergen-group-header,
+body.dark .allergen-group-header { background: #0f172a; border-top-color: #334155; border-bottom-color: #334155; }
+
+html.ion-palette-dark .allergen-chip,
+body.dark .allergen-chip { background: #14532d; color: #86efac; }
+
+html.ion-palette-dark .group-count,
+body.dark .group-count { color: #64748b; }
+
+/* Ingredient group table */
+html.ion-palette-dark .ingredient-group-table th,
+body.dark .ingredient-group-table th { background: #0f172a; }
+
+/* Pagination */
+html.ion-palette-dark .pagination-bar,
+body.dark .pagination-bar { border-top-color: #334155; }
+
+html.ion-palette-dark .page-nav,
+body.dark .page-nav { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+
+html.ion-palette-dark .page-nav:hover:not(:disabled),
+body.dark .page-nav:hover:not(:disabled) { background: #263548; }
+
+html.ion-palette-dark .card-footer-notice,
+body.dark .card-footer-notice { background-color: #0f172a; border-top-color: #334155; }
+
+/* Modal (edit allergen / ingredient mapping) */
+html.ion-palette-dark .modal,
+body.dark .modal { background: #1e293b; }
+
+html.ion-palette-dark .modal-header,
+body.dark .modal-header { border-bottom-color: #334155; }
+
+html.ion-palette-dark .modal-title,
+body.dark .modal-title { color: #f1f5f9; }
+
+html.ion-palette-dark .modal-footer,
+body.dark .modal-footer { border-top-color: #334155; }
+
+html.ion-palette-dark .field-label,
+body.dark .field-label { color: #94a3b8; }
+
+html.ion-palette-dark .field-input,
+body.dark .field-input { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+
+html.ion-palette-dark .field-input:focus,
+body.dark .field-input:focus { border-color: #008744; }
+
+html.ion-palette-dark .tag-input,
+body.dark .tag-input { background: #0f172a; border-color: #334155; }
+
+html.ion-palette-dark .tag-field,
+body.dark .tag-field { color: #f1f5f9; }
+
+html.ion-palette-dark .btn-modal-cancel,
+body.dark .btn-modal-cancel { border-color: #334155; color: #94a3b8; }
+
+html.ion-palette-dark .btn-modal-cancel:hover:not(:disabled),
+body.dark .btn-modal-cancel:hover:not(:disabled) { background: #263548; }
 .products-empty {
 	display: flex;
 	flex-direction: column;

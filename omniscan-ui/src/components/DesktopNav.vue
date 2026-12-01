@@ -55,7 +55,7 @@ import {
 	cubeOutline,
 	cloudUploadOutline,
 	restaurantOutline,
-	personOutline,
+	settingsOutline,
 } from 'ionicons/icons'
 import { signOutConsumer } from '@/utils/api'
 
@@ -98,7 +98,7 @@ const navItems = [
 	{ path: '/tabs/pantry', label: 'Pantry', icon: cubeOutline },
 	{ path: '/tabs/scan', label: 'Upload', icon: cloudUploadOutline },
 	{ path: '/tabs/recipes', label: 'Recipes', icon: restaurantOutline },
-	{ path: '/tabs/profile', label: 'Profile', icon: personOutline },
+	{ path: '/tabs/settings', label: 'Settings', icon: settingsOutline },
 ]
 </script>
 

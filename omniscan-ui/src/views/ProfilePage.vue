@@ -203,88 +203,6 @@
 							<div v-if="birthdayError" class="field-error-text">{{ birthdayError }}</div>
 						</div>
 
-						<!-- Email (disabled) -->
-						<div class="form-group">
-							<label class="input-label">Email</label>
-							<input :value="form.email" type="email" disabled class="custom-input custom-input--disabled" />
-						</div>
-
-						<!-- Password -->
-						<div class="form-group">
-							<label class="input-label">Password</label>
-							<!-- Current password — only shown when the user has an existing password and is changing it -->
-							<div v-if="passwordTyped && hasPasswordSet" class="custom-input-wrapper" style="margin-bottom:10px">
-								<input
-									v-model="currentPassword"
-									:type="showCurrentPassword ? 'text' : 'password'"
-									placeholder="Current password"
-									class="custom-input has-toggle" />
-								<ion-icon
-									:icon="showCurrentPassword ? eyeOffOutline : eyeOutline"
-									class="password-toggle"
-									@click="showCurrentPassword = !showCurrentPassword" />
-							</div>
-							<!-- New password -->
-							<div class="custom-input-wrapper">
-								<input
-									v-model="newPassword"
-									:type="showNewPassword ? 'text' : 'password'"
-									:placeholder="hasPasswordSet ? '••••••••' : 'Set a password'"
-									maxlength="30"
-									class="custom-input has-toggle"
-									:class="{ 'input-error': !!newPasswordError }"
-									@input="onNewPasswordInput" />
-								<ion-icon
-									:icon="showNewPassword ? eyeOffOutline : eyeOutline"
-									class="password-toggle"
-									@click="showNewPassword = !showNewPassword" />
-							</div>
-							<p v-if="newPasswordError" class="field-error-text">{{ newPasswordError }}</p>
-						</div>
-
-						<!-- Confirm password — only shown when user has started typing -->
-						<div v-if="passwordTyped" class="form-group">
-							<label class="input-label">Confirm Password</label>
-							<div class="custom-input-wrapper">
-								<input
-									v-model="confirmNewPassword"
-									:type="showConfirmNewPassword ? 'text' : 'password'"
-									placeholder="Re-enter new password"
-									maxlength="30"
-									class="custom-input has-toggle"
-									:class="{ 'input-error': !!confirmPasswordError }" />
-								<ion-icon
-									:icon="showConfirmNewPassword ? eyeOffOutline : eyeOutline"
-									class="password-toggle"
-									@click="showConfirmNewPassword = !showConfirmNewPassword" />
-							</div>
-							<p v-if="confirmPasswordError" class="field-error-text">{{ confirmPasswordError }}</p>
-						</div>
-
-						<!-- Password strength criteria — only shown when typing -->
-						<div v-if="passwordTyped" class="pass-criteria-grid">
-							<div class="criteria-item" :class="{ valid: newPassCriteria.length }">
-								<ion-icon :icon="newPassCriteria.length ? checkmarkCircle : ellipseOutline" class="criteria-icon" />
-								At least 8 characters
-							</div>
-							<div class="criteria-item" :class="{ valid: newPassCriteria.upper }">
-								<ion-icon :icon="newPassCriteria.upper ? checkmarkCircle : ellipseOutline" class="criteria-icon" />
-								1 uppercase letter (A-Z)
-							</div>
-							<div class="criteria-item" :class="{ valid: newPassCriteria.lower }">
-								<ion-icon :icon="newPassCriteria.lower ? checkmarkCircle : ellipseOutline" class="criteria-icon" />
-								1 lowercase letter (a-z)
-							</div>
-							<div class="criteria-item" :class="{ valid: newPassCriteria.number }">
-								<ion-icon :icon="newPassCriteria.number ? checkmarkCircle : ellipseOutline" class="criteria-icon" />
-								1 number (0-9)
-							</div>
-							<div class="criteria-item" :class="{ valid: newPassCriteria.special }">
-								<ion-icon :icon="newPassCriteria.special ? checkmarkCircle : ellipseOutline" class="criteria-icon" />
-								1 special character
-							</div>
-						</div>
-
 						<!-- Halal Toggle -->
 						<div class="halal-toggle-row">
 							<div class="halal-toggle-label-block">
@@ -356,8 +274,6 @@ import {
 	chevronForwardOutline,
 	closeOutline,
 	cameraOutline,
-	eyeOutline,
-	eyeOffOutline,
 	checkmarkCircle,
 	ellipseOutline,
 } from 'ionicons/icons'
@@ -452,54 +368,6 @@ const isSaving = ref(false)
 const isEditing = ref(false)
 const saveError = ref('')
 const showSuccessToast = ref(false)
-
-// ── Password change state ────────────────────────────────────────────────────
-const currentPassword = ref('')
-const newPassword = ref('')
-const confirmNewPassword = ref('')
-const showCurrentPassword = ref(false)
-const showNewPassword = ref(false)
-const showConfirmNewPassword = ref(false)
-const passwordTyped = ref(false)
-
-const hasPasswordSet = computed(() => user.value.has_password)
-
-const newPassCriteria = computed(() => ({
-	length: newPassword.value.length >= 8,
-	upper: /[A-Z]/.test(newPassword.value),
-	lower: /[a-z]/.test(newPassword.value),
-	number: /[0-9]/.test(newPassword.value),
-	special: /[^A-Za-z0-9]/.test(newPassword.value),
-}))
-
-const isNewPasswordValid = computed(() => Object.values(newPassCriteria.value).every(Boolean) && newPassword.value.length <= 30)
-
-const newPasswordError = computed(() => {
-	if (!passwordTyped.value || !newPassword.value) return ''
-	if (!isNewPasswordValid.value) return 'Password does not meet the requirements.'
-	return ''
-})
-
-const confirmPasswordError = computed(() => {
-	if (!passwordTyped.value || !confirmNewPassword.value) return ''
-	if (newPassword.value !== confirmNewPassword.value) return 'Passwords do not match.'
-	return ''
-})
-
-function onNewPasswordInput() {
-	passwordTyped.value = newPassword.value.length > 0
-}
-
-function resetPasswordFields() {
-	currentPassword.value = ''
-	newPassword.value = ''
-	confirmNewPassword.value = ''
-	showCurrentPassword.value = false
-	showNewPassword.value = false
-	showConfirmNewPassword.value = false
-	passwordTyped.value = false
-}
-// ────────────────────────────────────────────────────────────────────────────
 
 // ── Username validation ───────────────────────────────────────────────────────
 const USERNAME_RE = /^[a-zA-Z0-9_]{4,15}$/
@@ -618,7 +486,6 @@ const form = reactive({
 	username: '',
 	gender: '',
 	birthday: '',
-	email: '',
 	halalPref: false,
 	customPreferences: [] as string[],
 	avatarBase64: null as string | null,
@@ -630,7 +497,6 @@ const initialForm = reactive({
 	username: '',
 	gender: '',
 	birthday: '',
-	email: '',
 	halalPref: false,
 	customPreferences: [] as string[],
 	avatarBase64: null as string | null,
@@ -638,7 +504,6 @@ const initialForm = reactive({
 
 const hasUnsavedChanges = computed(() => {
 	return (
-		passwordTyped.value ||
 		form.firstName !== initialForm.firstName ||
 		form.lastName !== initialForm.lastName ||
 		form.username !== initialForm.username ||
@@ -679,7 +544,6 @@ function startEditing() {
 	form.lastName = (user.value.last_name || '').trim()
 
 	form.username = user.value.username || ''
-	form.email = user.value.email
 	form.gender = user.value.gender || ''
 	form.birthday = toISODate(user.value.birthday)
 	form.halalPref = halalPref.value
@@ -692,7 +556,6 @@ function startEditing() {
 	initialForm.firstName = form.firstName
 	initialForm.lastName = form.lastName
 	initialForm.username = form.username
-	initialForm.email = form.email
 	initialForm.gender = form.gender
 	initialForm.birthday = form.birthday
 	initialForm.halalPref = form.halalPref
@@ -782,41 +645,11 @@ async function saveProfile() {
 	if (profileUsernameValidation.value.isAvailable === false) {
 		return
 	}
-	// Validate password fields if the user has started typing a new password.
-	if (passwordTyped.value) {
-		if (!isNewPasswordValid.value) {
-			saveError.value = 'Password does not meet the requirements.'
-			return
-		}
-		if (newPassword.value !== confirmNewPassword.value) {
-			saveError.value = 'Passwords do not match.'
-			return
-		}
-		if (hasPasswordSet.value && !currentPassword.value) {
-			saveError.value = 'Please enter your current password.'
-			return
-		}
-	}
 
 	isSaving.value = true
 	saveError.value = ''
 
 	try {
-		// If the user is changing their password, do that first.
-		if (passwordTyped.value) {
-			await apiFetch('/api/users/password', {
-				method: 'PUT',
-				body: {
-					current_password: currentPassword.value,
-					new_password: newPassword.value,
-				},
-			})
-			// The password is saved now. Clear the fields straight away so a later
-			// profile-save error can't make a retry re-send the old current password.
-			resetPasswordFields()
-			user.value.has_password = true
-		}
-
 		const data = await apiFetch<ProfileResponse>('/api/users', {
 			method: 'PUT',
 			body: {
@@ -845,7 +678,6 @@ async function saveProfile() {
 				avatar_base64: data.user.avatar_base64,
 			}
 		}
-		resetPasswordFields()
 		isEditing.value = false
 		showSuccessToast.value = true
 	} catch (err) {
@@ -917,7 +749,6 @@ onBeforeRouteLeave(async (to, from, next) => {
 					cssClass: 'alert-button-danger',
 					handler: () => {
 						isEditing.value = false
-						resetPasswordFields()
 						next()
 					},
 				},

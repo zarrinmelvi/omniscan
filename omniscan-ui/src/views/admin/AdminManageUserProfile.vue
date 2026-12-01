@@ -1422,6 +1422,174 @@ body.dark .cdm-action-btn { background: #1e293b; border-color: #334155; color: #
 html.ion-palette-dark .cdm-action-btn:hover:not(:disabled),
 body.dark .cdm-action-btn:hover:not(:disabled) { background: #263548; border-color: #475569; }
 
+/* ── Dark mode: page background + header text ── */
+html.ion-palette-dark .manage-user-profile,
+body.dark .manage-user-profile { background: #0f172a; color: #e2e8f0; }
+
+html.ion-palette-dark .page-title,
+body.dark .page-title { color: #f1f5f9; }
+
+/* ── Dark mode: lifecycle cards ── */
+html.ion-palette-dark .lifecycle-row-card,
+body.dark .lifecycle-row-card { background: #1e293b; border-color: #334155; }
+
+html.ion-palette-dark .lifecycle-row-title,
+body.dark .lifecycle-row-title { color: #f1f5f9; }
+
+html.ion-palette-dark .lc-card,
+body.dark .lc-card { background: #0f172a; border-color: #334155; }
+
+html.ion-palette-dark .lc-card-value,
+body.dark .lc-card-value { color: #f1f5f9; }
+
+/* ── Dark mode: main content card + table ── */
+html.ion-palette-dark .content-card,
+body.dark .content-card { background: #1e293b; border-color: #334155; }
+
+html.ion-palette-dark .controls-bar,
+body.dark .controls-bar { border-bottom-color: #334155; }
+
+html.ion-palette-dark .search-box,
+body.dark .search-box { background: #0f172a; border-color: #334155; }
+
+html.ion-palette-dark .search-box input,
+body.dark .search-box input { color: #e2e8f0; }
+
+html.ion-palette-dark .filter-select,
+body.dark .filter-select { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+
+html.ion-palette-dark th,
+body.dark th { color: #64748b; border-bottom-color: #334155; }
+
+html.ion-palette-dark td,
+body.dark td { border-bottom-color: #1e293b; }
+
+html.ion-palette-dark .user-name,
+body.dark .user-name { color: #f1f5f9; }
+
+html.ion-palette-dark .row-clickable:hover td,
+body.dark .row-clickable:hover td { background: #263548; }
+
+html.ion-palette-dark .table-foot-note,
+body.dark .table-foot-note { background: #0f172a; border-top-color: #334155; }
+
+html.ion-palette-dark .pagination-bar,
+body.dark .pagination-bar { border-top-color: #334155; }
+
+html.ion-palette-dark .page-num,
+html.ion-palette-dark .page-nav,
+body.dark .page-num,
+body.dark .page-nav { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+
+html.ion-palette-dark .page-num:hover:not(.active),
+html.ion-palette-dark .page-nav:hover:not(:disabled),
+body.dark .page-num:hover:not(.active),
+body.dark .page-nav:hover:not(:disabled) { background: #263548; border-color: #475569; }
+
+html.ion-palette-dark .users-sk-row td,
+body.dark .users-sk-row td { border-bottom-color: #1e293b; }
+
+html.ion-palette-dark .shimmer,
+body.dark .shimmer { background: linear-gradient(90deg, #1e293b 25%, #263548 37%, #1e293b 63%); background-size: 400% 100%; }
+
+/* ── Dark mode: email preview card ── */
+html.ion-palette-dark .email-preview-card,
+body.dark .email-preview-card { background: #1e293b; border-color: #334155; }
+
+html.ion-palette-dark .email-preview-title,
+body.dark .email-preview-title { color: #f1f5f9; }
+
+html.ion-palette-dark .email-preview-box,
+body.dark .email-preview-box { background: #1e1a09; border-color: #854d0e; }
+
+html.ion-palette-dark .epb-subject,
+body.dark .epb-subject { color: #f1f5f9; }
+
+html.ion-palette-dark .epb-line,
+body.dark .epb-line { color: #94a3b8; }
+
+/* ── Dark mode: cdm modal panel ── */
+html.ion-palette-dark .cdm-panel,
+body.dark .cdm-panel { background: #1e293b; }
+
+html.ion-palette-dark .cdm-header,
+body.dark .cdm-header { border-bottom-color: #334155; }
+
+html.ion-palette-dark .cdm-name,
+body.dark .cdm-name { color: #f1f5f9; }
+
+html.ion-palette-dark .cdm-body,
+body.dark .cdm-body { }
+
+html.ion-palette-dark .cdm-pantry-title,
+body.dark .cdm-pantry-title { color: #f1f5f9; }
+
+html.ion-palette-dark .cdm-readonly-pill,
+body.dark .cdm-readonly-pill { background: #334155; color: #94a3b8; }
+
+html.ion-palette-dark .cdm-pantry-search,
+body.dark .cdm-pantry-search { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+
+html.ion-palette-dark .cdm-pantry-search:focus,
+body.dark .cdm-pantry-search:focus { border-color: #008744; }
+
+html.ion-palette-dark .cdm-empty,
+body.dark .cdm-empty { border-color: #334155; }
+
+html.ion-palette-dark .cdm-table,
+body.dark .cdm-table { border-color: #334155; }
+
+html.ion-palette-dark .cdm-table th,
+body.dark .cdm-table th { border-bottom-color: #334155; }
+
+html.ion-palette-dark .cdm-table td,
+body.dark .cdm-table td { border-bottom-color: #1e293b; }
+
+html.ion-palette-dark .cdm-item-name,
+body.dark .cdm-item-name { color: #f1f5f9; }
+
+html.ion-palette-dark .cdm-cat-chip,
+body.dark .cdm-cat-chip { background: #334155; color: #94a3b8; }
+
+html.ion-palette-dark .cdm-page-btn,
+body.dark .cdm-page-btn { background: #263548; border-color: #334155; color: #e2e8f0; }
+
+html.ion-palette-dark .cdm-page-btn:hover:not(:disabled),
+body.dark .cdm-page-btn:hover:not(:disabled) { background: #334155; }
+
+html.ion-palette-dark .cdm-footer,
+body.dark .cdm-footer { border-top-color: #334155; }
+
+html.ion-palette-dark .cdm-close-btn,
+body.dark .cdm-close-btn { background: #1e293b; border-color: #334155; color: #94a3b8; }
+
+html.ion-palette-dark .cdm-close-btn:hover,
+body.dark .cdm-close-btn:hover { background: #263548; }
+
+html.ion-palette-dark .cdm-allergen-box,
+body.dark .cdm-allergen-box { background: #1c1007; border-color: #92400e; }
+
+html.ion-palette-dark .cdm-allergen-btn,
+body.dark .cdm-allergen-btn { background: #263548; border-color: #334155; color: #e2e8f0; }
+
+html.ion-palette-dark .cdm-allergen-btn:hover:not(:disabled),
+body.dark .cdm-allergen-btn:hover:not(:disabled) { background: #334155; }
+
+html.ion-palette-dark .cdm-allergen-tag,
+body.dark .cdm-allergen-tag { background: #1c1007; border-color: #c2410c; }
+
+html.ion-palette-dark .cdm-masked-pill,
+body.dark .cdm-masked-pill { background: #334155; }
+
+html.ion-palette-dark .cdm-eye-btn,
+body.dark .cdm-eye-btn { background: #263548; border-color: #334155; color: #94a3b8; }
+
+html.ion-palette-dark .cdm-eye-btn:hover,
+body.dark .cdm-eye-btn:hover { background: #334155; color: #f1f5f9; }
+
+html.ion-palette-dark .cdm-sk,
+body.dark .cdm-sk { background: linear-gradient(90deg, #1e293b 25%, #263548 37%, #1e293b 63%); background-size: 400% 100%; animation: shimmer 1.4s ease infinite; }
+
 /* ── Spinner animation ── */
 @keyframes cdm-spin { to { transform: rotate(360deg); } }
 .cdm-spin { animation: cdm-spin .7s linear infinite; }</style>

@@ -501,3 +501,55 @@ function onDiscard(): void {
 .ep-confirm-fade-enter-from,
 .ep-confirm-fade-leave-to    { opacity: 0; }
 </style>
+
+/* ── Dark mode ── */
+html.ion-palette-dark .ep-modal,
+body.dark .ep-modal { background: #1e293b; }
+
+html.ion-palette-dark .ep-header,
+body.dark .ep-header { border-bottom-color: #334155; }
+
+html.ion-palette-dark .ep-title,
+body.dark .ep-title { color: #f1f5f9; }
+
+html.ion-palette-dark .ep-close:hover,
+body.dark .ep-close:hover { color: #e2e8f0; background: #334155; }
+
+html.ion-palette-dark .ep-label,
+body.dark .ep-label { color: #94a3b8; }
+
+html.ion-palette-dark .ep-input,
+body.dark .ep-input { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+
+html.ion-palette-dark .ep-input:focus,
+body.dark .ep-input:focus { border-color: #008744; }
+
+html.ion-palette-dark .ep-select,
+body.dark .ep-select { background: #0f172a; border-color: #008744; color: #f1f5f9; }
+
+html.ion-palette-dark .ep-hint,
+body.dark .ep-hint { color: #64748b; }
+
+html.ion-palette-dark .ep-footer,
+body.dark .ep-footer { border-top-color: #334155; }
+
+html.ion-palette-dark .ep-btn-cancel,
+body.dark .ep-btn-cancel { background: #1e293b; border-color: #334155; color: #94a3b8; }
+
+html.ion-palette-dark .ep-btn-cancel:hover:not(:disabled),
+body.dark .ep-btn-cancel:hover:not(:disabled) { background: #263548; }
+
+html.ion-palette-dark .ep-confirm-card,
+body.dark .ep-confirm-card { background: #1e293b; }
+
+html.ion-palette-dark .ep-confirm-title,
+body.dark .ep-confirm-title { color: #f1f5f9; }
+
+html.ion-palette-dark .ep-confirm-body,
+body.dark .ep-confirm-body { color: #94a3b8; }
+
+html.ion-palette-dark .ep-confirm-cancel,
+body.dark .ep-confirm-cancel { background: #263548; border-color: #334155; color: #94a3b8; }
+
+html.ion-palette-dark .ep-confirm-cancel:hover:not(:disabled),
+body.dark .ep-confirm-cancel:hover:not(:disabled) { background: #334155; }

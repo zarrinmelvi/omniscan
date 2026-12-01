@@ -809,83 +809,87 @@ function onDiscard(): void {
 .aa-confirm-fade-enter-from,
 .aa-confirm-fade-leave-to    { opacity: 0; }
 
-/* ── Dark mode ── */
+/* ── Dark mode — moved to unscoped block below ── */
+</style>
+
+<style>
 html.ion-palette-dark .aa-modal,
-body.dark .aa-modal { background: #1e293b; }
+body.dark .aa-modal { background: #1e293b !important; }
 
 html.ion-palette-dark .aa-header,
-body.dark .aa-header { border-bottom-color: #334155; }
+body.dark .aa-header { border-bottom-color: #334155 !important; }
 
 html.ion-palette-dark .aa-title,
-body.dark .aa-title { color: #f1f5f9; }
+body.dark .aa-title { color: #f1f5f9 !important; }
 
 html.ion-palette-dark .aa-close:hover,
-body.dark .aa-close:hover { color: #e2e8f0; background: #334155; }
+body.dark .aa-close:hover { color: #e2e8f0 !important; background: #334155 !important; }
 
 html.ion-palette-dark .aa-label,
-body.dark .aa-label { color: #94a3b8; }
+body.dark .aa-label { color: #94a3b8 !important; }
 
 html.ion-palette-dark .aa-input,
-body.dark .aa-input { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+body.dark .aa-input { background: #0f172a !important; border-color: #334155 !important; color: #f1f5f9 !important; }
 
 html.ion-palette-dark .aa-input:focus,
 html.ion-palette-dark .aa-input--focused,
 body.dark .aa-input:focus,
-body.dark .aa-input--focused { border-color: #008744; }
+body.dark .aa-input--focused { border-color: #008744 !important; }
 
 html.ion-palette-dark .aa-dropdown,
-body.dark .aa-dropdown { background: #1e293b; border-color: #334155; }
+body.dark .aa-dropdown { background: #1e293b !important; border-color: #334155 !important; }
 
 html.ion-palette-dark .aa-suggestion:hover,
 html.ion-palette-dark .aa-suggestion--active,
 body.dark .aa-suggestion:hover,
-body.dark .aa-suggestion--active { background: #14532d; }
+body.dark .aa-suggestion--active { background: #14532d !important; }
 
 html.ion-palette-dark .aa-suggestion-name,
-body.dark .aa-suggestion-name { color: #f1f5f9; }
+body.dark .aa-suggestion-name { color: #f1f5f9 !important; }
 
 html.ion-palette-dark .aa-dropdown-hint,
-body.dark .aa-dropdown-hint { background: #0f172a; border-top-color: #334155; }
+body.dark .aa-dropdown-hint { background: #0f172a !important; border-top-color: #334155 !important; }
 
 html.ion-palette-dark .aa-dup-card,
-body.dark .aa-dup-card { background: #0f172a; border-color: #334155; }
+body.dark .aa-dup-card { background: #0f172a !important; border-color: #334155 !important; }
 
 html.ion-palette-dark .aa-dup-name,
-body.dark .aa-dup-name { color: #f1f5f9; }
+body.dark .aa-dup-name { color: #f1f5f9 !important; }
 
 html.ion-palette-dark .aa-btn-different-name,
-body.dark .aa-btn-different-name { background: #263548; border-color: #334155; color: #e2e8f0; }
+body.dark .aa-btn-different-name { background: #263548 !important; border-color: #334155 !important; color: #e2e8f0 !important; }
 
 html.ion-palette-dark .aa-btn-different-name:hover,
-body.dark .aa-btn-different-name:hover { background: #334155; }
+body.dark .aa-btn-different-name:hover { background: #334155 !important; }
 
 html.ion-palette-dark .aa-tag-input,
-body.dark .aa-tag-input { background: #0f172a; border-color: #334155; }
+body.dark .aa-tag-input { background: #0f172a !important; border-color: #334155 !important; }
 
 html.ion-palette-dark .aa-alias-field,
-body.dark .aa-alias-field { color: #f1f5f9; }
+body.dark .aa-alias-field { color: #f1f5f9 !important; }
 
 html.ion-palette-dark .aa-footer,
-body.dark .aa-footer { border-top-color: #334155; }
+body.dark .aa-footer { border-top-color: #334155 !important; }
 
 html.ion-palette-dark .aa-btn-cancel,
-body.dark .aa-btn-cancel { background: #1e293b; border-color: #334155; color: #94a3b8; }
+body.dark .aa-btn-cancel { background: #1e293b !important; border-color: #334155 !important; color: #94a3b8 !important; }
 
 html.ion-palette-dark .aa-btn-cancel:hover:not(:disabled),
-body.dark .aa-btn-cancel:hover:not(:disabled) { background: #263548; }
+body.dark .aa-btn-cancel:hover:not(:disabled) { background: #263548 !important; }
 
 html.ion-palette-dark .aa-confirm-card,
-body.dark .aa-confirm-card { background: #1e293b; }
+body.dark .aa-confirm-card { background: #1e293b !important; }
 
 html.ion-palette-dark .aa-confirm-title,
-body.dark .aa-confirm-title { color: #f1f5f9; }
+body.dark .aa-confirm-title { color: #f1f5f9 !important; }
 
 html.ion-palette-dark .aa-confirm-body,
-body.dark .aa-confirm-body { color: #94a3b8; }
+body.dark .aa-confirm-body { color: #94a3b8 !important; }
 
 html.ion-palette-dark .aa-confirm-cancel,
-body.dark .aa-confirm-cancel { background: #263548; border-color: #334155; color: #94a3b8; }
+body.dark .aa-confirm-cancel { background: #263548 !important; border-color: #334155 !important; color: #94a3b8 !important; }
 
 html.ion-palette-dark .aa-confirm-cancel:hover:not(:disabled),
-body.dark .aa-confirm-cancel:hover:not(:disabled) { background: #334155; }
+body.dark .aa-confirm-cancel:hover:not(:disabled) { background: #334155 !important; }
+
 </style>

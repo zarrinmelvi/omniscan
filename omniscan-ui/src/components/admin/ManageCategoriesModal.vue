@@ -769,79 +769,83 @@ function onDiscard(): void {
 	100% { background-position: -100% 0; }
 }
 
-/* ── Dark mode ── */
+/* ── Dark mode — moved to unscoped block below ── */
+</style>
+
+<style>
 html.ion-palette-dark .mc-modal,
-body.dark .mc-modal { background: #1e293b; }
+body.dark .mc-modal { background: #1e293b !important; }
 
 html.ion-palette-dark .mc-header,
-body.dark .mc-header { border-bottom-color: #334155; }
+body.dark .mc-header { border-bottom-color: #334155 !important; }
 
 html.ion-palette-dark .mc-title,
-body.dark .mc-title { color: #f1f5f9; }
+body.dark .mc-title { color: #f1f5f9 !important; }
 
 html.ion-palette-dark .mc-close:hover,
-body.dark .mc-close:hover { color: #e2e8f0; background: #334155; }
+body.dark .mc-close:hover { color: #e2e8f0 !important; background: #334155 !important; }
 
 html.ion-palette-dark .mc-add-input,
-body.dark .mc-add-input { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+body.dark .mc-add-input { background: #0f172a !important; border-color: #334155 !important; color: #f1f5f9 !important; }
 
 html.ion-palette-dark .mc-add-input:focus,
-body.dark .mc-add-input:focus { border-color: #008744; }
+body.dark .mc-add-input:focus { border-color: #008744 !important; }
 
 html.ion-palette-dark .mc-table thead th,
-body.dark .mc-table thead th { background: #0f172a; color: #64748b; border-bottom-color: #334155; }
+body.dark .mc-table thead th { background: #0f172a !important; color: #64748b !important; border-bottom-color: #334155 !important; }
 
 html.ion-palette-dark .mc-row td,
-body.dark .mc-row td { border-bottom-color: #1e293b; color: #e2e8f0; }
+body.dark .mc-row td { border-bottom-color: #1e293b !important; color: #e2e8f0 !important; }
 
 html.ion-palette-dark .mc-row--locked td,
-body.dark .mc-row--locked td { background: #0f172a; color: #475569; }
+body.dark .mc-row--locked td { background: #0f172a !important; color: #475569 !important; }
 
 html.ion-palette-dark .mc-row--highlight td,
-body.dark .mc-row--highlight td { background: #14532d; }
+body.dark .mc-row--highlight td { background: #14532d !important; }
 
 html.ion-palette-dark .mc-cat-name,
-body.dark .mc-cat-name { color: #f1f5f9; }
+body.dark .mc-cat-name { color: #f1f5f9 !important; }
 
 html.ion-palette-dark .mc-rename-input,
-body.dark .mc-rename-input { background: #0f172a; border-color: #008744; color: #f1f5f9; }
+body.dark .mc-rename-input { background: #0f172a !important; border-color: #008744 !important; color: #f1f5f9 !important; }
 
 html.ion-palette-dark .mc-btn-rename,
-body.dark .mc-btn-rename { background: #263548; border-color: #334155; color: #e2e8f0; }
+body.dark .mc-btn-rename { background: #263548 !important; border-color: #334155 !important; color: #e2e8f0 !important; }
 
 html.ion-palette-dark .mc-btn-rename:hover:not(:disabled),
-body.dark .mc-btn-rename:hover:not(:disabled) { background: #334155; }
+body.dark .mc-btn-rename:hover:not(:disabled) { background: #334155 !important; }
 
 html.ion-palette-dark .mc-btn-cancel-rename,
-body.dark .mc-btn-cancel-rename { background: #263548; border-color: #334155; color: #94a3b8; }
+body.dark .mc-btn-cancel-rename { background: #263548 !important; border-color: #334155 !important; color: #94a3b8 !important; }
 
 html.ion-palette-dark .mc-footer,
-body.dark .mc-footer { border-top-color: #334155; }
+body.dark .mc-footer { border-top-color: #334155 !important; }
 
 html.ion-palette-dark .mc-btn-close,
-body.dark .mc-btn-close { background: #1e293b; border-color: #334155; color: #94a3b8; }
+body.dark .mc-btn-close { background: #1e293b !important; border-color: #334155 !important; color: #94a3b8 !important; }
 
 html.ion-palette-dark .mc-btn-close:hover,
-body.dark .mc-btn-close:hover { background: #263548; }
+body.dark .mc-btn-close:hover { background: #263548 !important; }
 
 html.ion-palette-dark .mc-confirm-card,
-body.dark .mc-confirm-card { background: #1e293b; }
+body.dark .mc-confirm-card { background: #1e293b !important; }
 
 html.ion-palette-dark .mc-confirm-title,
-body.dark .mc-confirm-title { color: #f1f5f9; }
+body.dark .mc-confirm-title { color: #f1f5f9 !important; }
 
 html.ion-palette-dark .mc-confirm-body,
-body.dark .mc-confirm-body { color: #94a3b8; }
+body.dark .mc-confirm-body { color: #94a3b8 !important; }
 
 html.ion-palette-dark .mc-confirm-cancel,
-body.dark .mc-confirm-cancel { background: #263548; border-color: #334155; color: #94a3b8; }
+body.dark .mc-confirm-cancel { background: #263548 !important; border-color: #334155 !important; color: #94a3b8 !important; }
 
 html.ion-palette-dark .mc-confirm-cancel:hover:not(:disabled),
-body.dark .mc-confirm-cancel:hover:not(:disabled) { background: #334155; }
+body.dark .mc-confirm-cancel:hover:not(:disabled) { background: #334155 !important; }
 
 html.ion-palette-dark .mc-sk-row td,
-body.dark .mc-sk-row td { border-bottom-color: #1e293b; }
+body.dark .mc-sk-row td { border-bottom-color: #1e293b !important; }
 
 html.ion-palette-dark .shimmer,
-body.dark .shimmer { background: linear-gradient(90deg, #1e293b 25%, #263548 37%, #1e293b 63%); background-size: 400% 100%; }
+body.dark .shimmer { background: linear-gradient(90deg, #1e293b 25%, #263548 37%, #1e293b 63%) !important; background-size: 400% 100% !important; }
+
 </style>

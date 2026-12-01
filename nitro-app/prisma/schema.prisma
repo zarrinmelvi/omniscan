@@ -85,6 +85,11 @@ model User {
   // The 7-day deletion grace period is measured from this value.
   archived_at                   DateTime?
 
+  // Email-change OTP fields. Stores a bcrypt hash of the 6-digit code and its
+  // 10-minute expiry. Cleared once the email is successfully updated.
+  email_change_code_hash        String?
+  email_change_code_expires_at  DateTime?
+
   notifications Notification[]
   dietary_prof DietaryProfile[]
   allergens Allergen[] @relation("user_allergens")

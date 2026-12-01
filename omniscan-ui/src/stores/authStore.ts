@@ -14,6 +14,7 @@ export interface AuthUser {
 	username?: string | null
 	avatar_base64?: string | null
 	oauth_provider?: string | null
+	has_password?: boolean
 }
 
 interface LoginResponse {

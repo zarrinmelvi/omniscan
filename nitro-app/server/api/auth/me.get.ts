@@ -62,12 +62,25 @@ export default defineEventHandler(async (event) => {
 
 	const user = await prisma.user.findUnique({
 		where: { id: authUser.id },
-		select: { id: true, name: true, email: true, email_verified: true, avatar_base64: true, first_name: true, last_name: true, username: true, oauth_provider: true },
+		select: { id: true, name: true, email: true, email_verified: true, avatar_base64: true, first_name: true, last_name: true, username: true, oauth_provider: true, password: true },
 	})
 
 	if (!user) {
 		throw createError({ statusCode: 401, statusMessage: 'User no longer exists.' })
 	}
 
-	return { user, email_verified: user.email_verified, verified: user.email_verified }
+	const userPayload = {
+		id:             user.id,
+		name:           user.name,
+		email:          user.email,
+		email_verified: user.email_verified,
+		avatar_base64:  user.avatar_base64,
+		first_name:     user.first_name,
+		last_name:      user.last_name,
+		username:       user.username,
+		oauth_provider: user.oauth_provider,
+		has_password:   !!user.password,
+	}
+
+	return { user: userPayload, email_verified: user.email_verified, verified: user.email_verified }
 })

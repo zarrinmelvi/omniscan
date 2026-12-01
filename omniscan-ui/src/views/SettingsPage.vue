@@ -17,6 +17,32 @@
 
 		<ion-content class="settings-content">
 			<div class="content-container">
+
+				<!-- Account -->
+				<p class="section-label">ACCOUNT</p>
+				<div class="settings-card">
+					<button type="button" class="settings-row settings-row--button" @click="showChangeEmail = true">
+						<div class="icon-wrapper icon-blue-light">
+							<ion-icon :icon="mailOutline" class="row-icon" />
+						</div>
+						<div class="row-text">
+							<p class="row-title">Change Email</p>
+							<p class="row-subtitle">{{ maskedCurrentEmail }}</p>
+						</div>
+						<ion-icon :icon="chevronForwardOutline" class="chevron" />
+					</button>
+					<button type="button" class="settings-row settings-row--button" @click="showChangePassword = true">
+						<div class="icon-wrapper icon-purple-light">
+							<ion-icon :icon="lockClosedOutline" class="row-icon" />
+						</div>
+						<div class="row-text">
+							<p class="row-title">Change Password</p>
+							<p class="row-subtitle">Update your login password</p>
+						</div>
+						<ion-icon :icon="chevronForwardOutline" class="chevron" />
+					</button>
+				</div>
+
 				<!-- Permissions -->
 				<p class="section-label">PERMISSIONS</p>
 				<div class="settings-card">
@@ -200,11 +226,26 @@
 				</div>
 			</ion-content>
 		</ion-modal>
+
+		<!-- Change Email Modal -->
+		<ChangeEmailModal
+			:is-open="showChangeEmail"
+			@close="showChangeEmail = false"
+			@done="onEmailChanged"
+		/>
+
+		<!-- Change Password Modal -->
+		<ChangePasswordModal
+			:is-open="showChangePassword"
+			:has-password="hasPassword"
+			@close="showChangePassword = false"
+			@done="showChangePassword = false"
+		/>
 	</ion-page>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCameraPermission } from '@/composables/useCameraPermission'
 import { useNotificationPrefs } from '@/composables/useNotificationPrefs'
@@ -227,7 +268,10 @@ import {
 	IonLabel,
 } from '@ionic/vue'
 import { useBreakpoint } from '@/utils/useBreakpoint'
+import { useAuthStore } from '@/stores/authStore'
 import AppHeader from '@/components/AppHeader.vue'
+import ChangeEmailModal from '@/components/ChangeEmailModal.vue'
+import ChangePasswordModal from '@/components/ChangePasswordModal.vue'
 import { useDarkMode } from '@/composables/useDarkMode'
 import { faqs } from '@/data/faqContent'
 import { termsIntro, termsSections, termsFooterLines } from '@/data/termsContent'
@@ -241,12 +285,45 @@ import {
 	helpCircleOutline,
 	informationCircleOutline,
 	mailOutline,
+	lockClosedOutline,
 	closeOutline,
 } from 'ionicons/icons'
 
-const router = useRouter()
+const router    = useRouter()
+const authStore = useAuthStore()
 const { isDesktop } = useBreakpoint()
 const { isDark: isDarkSingleton, set: setDarkMode } = useDarkMode()
+
+// ── Account section ───────────────────────────────────────────────────────────
+const showChangeEmail    = ref(false)
+const showChangePassword = ref(false)
+
+const hasPassword = computed(() =>
+	// has_password is populated by /api/auth/me. Falls back to true so the
+	// current-password field is shown by default (safe — the backend handles
+	// the first-time-set case).
+	authStore.user?.has_password ?? true
+)
+
+/** Mask the current email for display: s***2@gmail.com */
+const maskedCurrentEmail = computed(() => {
+	const email = authStore.user?.email ?? ''
+	if (!email.includes('@')) return email
+	const [local, domain] = email.split('@')
+	if (!domain) return email
+	const masked = local.length <= 2
+		? `${local[0]}***@${domain}`
+		: `${local[0]}***${local[local.length - 1]}@${domain}`
+	return masked
+})
+
+function onEmailChanged(newEmail: string): void {
+	// Patch the store so the masked email in the row updates immediately.
+	if (authStore.user) {
+		authStore.user = { ...authStore.user, email: newEmail }
+	}
+	showChangeEmail.value = false
+}
 
 // Use router.back() so the Settings page slides out to the right (reverse
 // of the forward-push animation used to enter it). router.push() would
@@ -478,6 +555,11 @@ onMounted(async () => {
 .icon-purple-light {
 	background-color: #faf5ff;
 	color: #e879f9;
+}
+
+.icon-blue-light {
+	background-color: #eff6ff;
+	color: #3b82f6;
 }
 
 .row-icon {

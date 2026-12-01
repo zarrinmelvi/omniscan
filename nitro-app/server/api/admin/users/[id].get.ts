@@ -21,6 +21,7 @@ export default defineEventHandler(async (event) => {
 		where: { id: userId, deleted_at: null },
 		select: {
 			id: true, name: true, username: true, status: true,
+			email: true,
 			avatar_base64: true,
 			pantry_item: {
 				where: { is_archived: false, deleted_at: null },
@@ -36,10 +37,21 @@ export default defineEventHandler(async (event) => {
 
 	if (!user) throw createError({ statusCode: 404, statusMessage: 'User not found.' })
 
+	// Mask the email: show first char + *** + last char before @, then domain.
+	// e.g. shanna02@gmail.com → s***2@gmail.com
+	function maskEmail(email: string): string {
+		const [local, domain] = email.split('@')
+		if (!domain) return '***'
+		if (local.length <= 2) return `${local[0]}***@${domain}`
+		return `${local[0]}***${local[local.length - 1]}@${domain}`
+	}
+
 	return {
 		success: true,
 		user: {
 			id: user.id, name: user.name, username: user.username ?? null, status: user.status,
+			email: user.email,
+			email_masked: maskEmail(user.email),
 			avatar_base64: user.avatar_base64 ?? null,
 			pantry_items: user.pantry_item.map((p) => ({
 				id: p.id,

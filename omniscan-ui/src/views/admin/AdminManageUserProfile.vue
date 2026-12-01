@@ -729,20 +729,14 @@ modal.value.open = false
 async function revealEmail(): Promise<void> {
 	const userId = modal.value.userId
 	if (!userId) return
-	// Write audit log first — same fail-safe pattern as allergen reveal.
+	// Write a dedicated audit log entry before revealing the email.
 	try {
-		const consumerHandle = modal.value.username ? `@${modal.value.username}` : modal.value.name
-		await apiFetch('/api/admin/users/' + userId + '/log-allergen-view', {
+		await apiFetch('/api/admin/users/' + userId + '/log-email-view', {
 			method: 'POST',
 			isAdmin: true,
-			// Re-use the allergen-view endpoint structure; we pass a custom summary
-			// via a lightweight dedicated route below — but for now we write a
-			// separate audit note using the existing log endpoint and differentiate
-			// in the summary body.
 		})
 	} catch {
-		// Non-critical for email: log failure silently and reveal anyway (email
-		// is lower-sensitivity than allergens; the audit is best-effort here).
+		// Non-critical: log silently and reveal anyway.
 	}
 	modal.value.emailRevealed = true
 }

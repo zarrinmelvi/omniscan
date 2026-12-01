@@ -6,7 +6,7 @@
 
 				<!-- Header -->
 				<div class="cp-header">
-					<h2 class="cp-heading">Change Password</h2>
+					<h2 class="cp-heading">{{ showCurrentField ? 'Change Password' : 'Set Password' }}</h2>
 					<button class="cp-close-btn" aria-label="Close" @click="requestClose">
 						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 							<line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
@@ -21,15 +21,15 @@
 							<polyline points="20 6 9 17 4 12" />
 						</svg>
 					</div>
-					<p class="cp-success-msg">Password updated successfully.</p>
+					<p class="cp-success-msg">{{ showCurrentField ? 'Password updated successfully.' : 'Password set successfully.' }}</p>
 				</template>
 
 				<!-- Form -->
 				<template v-else>
 					<p v-if="saveError" class="cp-error-banner">{{ saveError }}</p>
 
-					<!-- Current password — hidden for first-time setters (Google OAuth, no password yet) -->
-					<div v-if="hasPassword" class="cp-field">
+					<!-- Current password — hidden only when explicitly set to false (Google OAuth first-time) -->
+					<div v-if="showCurrentField" class="cp-field">
 						<label class="cp-label">Current Password</label>
 						<div class="cp-input-wrap">
 							<input
@@ -60,7 +60,7 @@
 							<input
 								v-model="newPassword"
 								:type="showNew ? 'text' : 'password'"
-								:placeholder="hasPassword ? 'New password' : 'Set a password'"
+								:placeholder="showCurrentField ? 'New password' : 'Set a password'"
 								maxlength="30"
 								class="cp-input"
 								:class="{ 'cp-input--error': newPassword && !isNewPasswordValid }"
@@ -158,9 +158,14 @@ import { apiFetch, ApiError } from '@/utils/api'
 
 const props = defineProps<{
 	isOpen: boolean
-	/** True when the account already has a password (standard or OAuth+password). */
-	hasPassword: boolean
+	/** True when the account already has a password. Defaults to true (safest
+	 *  assumption — the backend rejects if no password is set). */
+	hasPassword?: boolean
 }>()
+
+// Treat undefined as true so standard accounts always see the current-password
+// field even before has_password is populated by /api/auth/me.
+const showCurrentField = computed(() => props.hasPassword !== false)
 
 const emit = defineEmits<{
 	(e: 'close'): void
@@ -212,7 +217,7 @@ const canSubmit = computed(() =>
 	newPassword.value.length > 0 &&
 	isNewPasswordValid.value &&
 	confirmPassword.value === newPassword.value &&
-	(!props.hasPassword || currentPassword.value.length > 0),
+	(!showCurrentField.value || currentPassword.value.length > 0),
 )
 
 // ── Submit ────────────────────────────────────────────────────────────────────
@@ -226,7 +231,7 @@ async function submit(): Promise<void> {
 		await apiFetch('/api/users/password', {
 			method: 'PUT',
 			body: {
-				...(props.hasPassword ? { current_password: currentPassword.value } : {}),
+				...(showCurrentField.value ? { current_password: currentPassword.value } : {}),
 				new_password: newPassword.value,
 			},
 		})

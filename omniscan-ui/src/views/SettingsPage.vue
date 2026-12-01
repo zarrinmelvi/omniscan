@@ -36,8 +36,8 @@
 							<ion-icon :icon="lockClosedOutline" class="row-icon" />
 						</div>
 						<div class="row-text">
-							<p class="row-title">Change Password</p>
-							<p class="row-subtitle">Update your login password</p>
+							<p class="row-title">{{ hasPassword ? 'Change Password' : 'Set Password' }}</p>
+							<p class="row-subtitle">{{ hasPassword ? 'Update your login password' : 'Create a password for your account' }}</p>
 						</div>
 						<ion-icon :icon="chevronForwardOutline" class="chevron" />
 					</button>
@@ -239,7 +239,7 @@
 			:is-open="showChangePassword"
 			:has-password="hasPassword"
 			@close="showChangePassword = false"
-			@done="showChangePassword = false"
+			@done="onPasswordSaved"
 		/>
 	</ion-page>
 </template>
@@ -323,6 +323,15 @@ function onEmailChanged(newEmail: string): void {
 		authStore.user = { ...authStore.user, email: newEmail }
 	}
 	showChangeEmail.value = false
+}
+
+function onPasswordSaved(): void {
+	// Mark has_password = true so the row label flips to "Change Password"
+	// and the current-password field shows next time — without a full re-fetch.
+	if (authStore.user) {
+		authStore.user = { ...authStore.user, has_password: true }
+	}
+	showChangePassword.value = false
 }
 
 // Use router.back() so the Settings page slides out to the right (reverse

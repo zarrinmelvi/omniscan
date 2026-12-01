@@ -2403,6 +2403,40 @@ html.ion-palette-dark .cert-btn-delete:hover { background: rgba(220, 38, 38, 0.2
 
 /* Empty state */
 .products-empty-cell { padding: 0 !important; border-bottom: none !important; }
+
+/* ── Dark mode: products tab ── */
+
+/* Filter dropdowns + Manage Categories button */
+html.ion-palette-dark .products-select,
+body.dark .products-select {
+	background: #1e293b;
+	border-color: #334155;
+	color: #e2e8f0;
+}
+
+html.ion-palette-dark .btn-manage-categories,
+body.dark .btn-manage-categories {
+	background: #1e293b;
+	border-color: #008744;
+	color: #4ade80;
+}
+
+html.ion-palette-dark .btn-manage-categories:hover,
+body.dark .btn-manage-categories:hover {
+	background: #14532d;
+	color: #86efac;
+}
+
+/* Highlighted row — dark green tint so product name text stays readable */
+html.ion-palette-dark .product-row--highlight td,
+body.dark .product-row--highlight td {
+	background: #14532d;
+}
+
+html.ion-palette-dark .product-row--highlight td:first-child,
+body.dark .product-row--highlight td:first-child {
+	border-left-color: #22c55e;
+}
 .products-empty {
 	display: flex;
 	flex-direction: column;

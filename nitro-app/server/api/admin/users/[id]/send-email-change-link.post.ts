@@ -6,7 +6,7 @@ import { sendEmailChangeLink } from '../../../../utils/email'
 import { logAuditEvent } from '../../../../lib/audit-logger'
 
 const JWT_SECRET    = process.env.JWT_SECRET || 'your-default-jwt-secret'
-const FRONTEND_URL  = process.env.FRONTEND_URL || 'http://localhost:3000'
+const FRONTEND_URL  = process.env.FRONTEND_URL || 'https://omniscan.website'
 const LINK_EXPIRY_S = 30 * 60   // 30 minutes
 
 /**

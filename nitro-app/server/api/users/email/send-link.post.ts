@@ -5,7 +5,7 @@ import { requireAuth } from '../../../utils/requireAuth'
 import { sendEmailChangeLink } from '../../../utils/email'
 
 const JWT_SECRET     = process.env.JWT_SECRET || 'your-default-jwt-secret'
-const FRONTEND_URL   = process.env.FRONTEND_URL || 'http://localhost:3000'
+const FRONTEND_URL   = process.env.FRONTEND_URL || 'https://omniscan.website'
 const COOLDOWN_MS    = 60 * 1000   // 60-second resend cooldown
 const LINK_EXPIRY_S  = 30 * 60     // 30 minutes
 

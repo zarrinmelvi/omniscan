@@ -781,12 +781,12 @@ async function sendVerification(): Promise<void> {
 	actionLoading.value = 'verify'
 	try {
 		const res = await apiFetch<{ success: boolean; message: string }>(
-			'/api/admin/users/' + userId + '/send-email-change-code',
+			'/api/admin/users/' + userId + '/send-email-change-link',
 			{ method: 'POST', isAdmin: true },
 		)
 		showActionToast(res.message)
 	} catch (err) {
-		showActionToast(err instanceof ApiError ? err.message : 'Failed to send email-change code.', true)
+		showActionToast(err instanceof ApiError ? err.message : 'Failed to send email-change link.', true)
 	} finally {
 		actionLoading.value = null
 	}

@@ -54,6 +54,12 @@ const routes: Array<RouteRecordRaw> = [
 		meta: { title: 'OmniScan' },
 	},
 	{
+		path: '/verify-email-change',
+		name: 'verify-email-change',
+		component: () => import('../views/VerifyEmailChangePage.vue'),
+		meta: { title: 'OmniScan — Change Email' },
+	},
+	{
 		// Deliberately top-level, not nested under /tabs/ — the admin portal
 		// is a separate login/session entirely (its own token, its own
 		// store), not part of the mobile tab-bar shell.
@@ -188,6 +194,7 @@ const router = createRouter({
 	routes,
 })
 
+
 router.beforeEach(async (to, from, next) => {
 	// ── OAuth callback landing ─────────────────────────────────────────────
 	if (to.query.oauth_token && typeof to.query.oauth_token === 'string') {
@@ -205,9 +212,9 @@ router.beforeEach(async (to, from, next) => {
 	if (mode === 'ADMIN' && !to.path.startsWith('/admin')) {
 		return next('/admin/login')
 	}
-	if (mode === 'CLIENT' && to.path.startsWith('/admin')) {
-		return next('/')
-	}
+	 if (mode === 'CLIENT' && to.path.startsWith('/admin')) {
+	 	return next('/')
+	 }
 	// ─────────────────────────────────────────────────────────────────────
 
 	// ── Restore consumer session ──────────────────────────────────────────

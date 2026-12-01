@@ -1025,3 +1025,86 @@ function buildEmailChangeCodeHtml(name: string, code: string): string {
 </body>
 </html>`
 }
+
+/**
+ * Send a branded clickable link to the user's current email so they can
+ * verify identity before changing their email address.
+ * Used by both the self-service flow and the admin-initiated flow.
+ */
+export async function sendEmailChangeLink(
+	email: string,
+	name: string,
+	verifyUrl: string,
+): Promise<EmailResult> {
+	try {
+		const { error } = await resend.emails.send({
+			from: EMAIL_FROM,
+			to: email,
+			subject: 'Verify your identity to change your OmniScan email',
+			html: buildEmailChangeLinkHtml(name, verifyUrl),
+		})
+
+		if (error) {
+			console.error('[email] Resend API error (email-change link):', error)
+			return { success: false, error: error.message }
+		}
+
+		console.log(`[email] Email-change link sent to ${email}`)
+		return { success: true }
+	} catch (err: any) {
+		console.error('[email] Failed to send email-change link:', err)
+		return { success: false, error: err?.message ?? 'Unknown error' }
+	}
+}
+
+function buildEmailChangeLinkHtml(name: string, verifyUrl: string): string {
+	return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify your identity — OmniScan</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f4f4;font-family:Arial,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+    <tr>
+      <td align="center" style="padding:40px 20px;">
+        <table role="presentation" width="520" cellpadding="0" cellspacing="0"
+               style="background:#ffffff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08);overflow:hidden;">
+          <tr>
+            <td style="padding:32px 40px;border-bottom:3px solid #05c450;text-align:center;">
+              <h1 style="margin:0;font-size:24px;color:#333333;">OmniScan</h1>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:36px 40px;text-align:center;">
+              <p style="margin:0 0 8px;font-size:16px;color:#555555;">Hi ${name},</p>
+              <p style="margin:0 0 28px;font-size:15px;color:#555555;line-height:1.6;">
+                Someone requested to change the email address on your OmniScan account.<br/>
+                Click the button below to verify that you own this address and proceed.
+              </p>
+              <a href="${verifyUrl}"
+                 style="display:inline-block;padding:14px 36px;background:#008744;color:#ffffff;
+                        text-decoration:none;border-radius:8px;font-size:16px;font-weight:700;">
+                Verify My Email
+              </a>
+              <p style="margin:28px 0 0;font-size:13px;color:#9ca3af;">
+                This link expires in <strong>30 minutes</strong>.<br/>
+                If you didn't request this, you can safely ignore this email.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:20px 40px;background-color:#f8f8f8;border-top:1px solid #eeeeee;text-align:center;">
+              <p style="margin:0;font-size:12px;color:#aaaaaa;">
+                &copy; ${new Date().getFullYear()} OmniScan. All rights reserved.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`
+}

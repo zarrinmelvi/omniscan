@@ -11,22 +11,29 @@
 
 				<div class="auth-card">
 					<span class="brand-label">OmniScan</span>
-					<h1 class="auth-title">Set New Password</h1>
-					<p class="auth-subtitle">Please enter and confirm your new password.</p>
+					<template v-if="isTokenValid !== false">
+						<h1 class="auth-title">Set New Password</h1>
+						<p class="auth-subtitle">Please enter and confirm your new password.</p>
+					</template>
 
 					<div v-if="isTokenValid === null" class="auth-subtitle">Verifying link…</div>
 
 				<template v-else-if="isTokenValid === false">
-					<div class="rp-expired-icon">
-						<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-							<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
-						</svg>
+					<div class="rp-expired-card">
+						<div class="rp-expired-icon-wrap">
+							<div class="rp-expired-icon">
+								<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+								</svg>
+							</div>
+						</div>
+						<h2 class="rp-expired-heading">Link expired or invalid</h2>
+						<p class="rp-expired-subtext">
+							{{ errorMessage || 'This link has expired or is invalid.' }}<br/>
+							Password reset links expire after 30 minutes for your security.
+						</p>
+						<router-link to="/forgot-password" class="rp-expired-btn">Request New Link</router-link>
 					</div>
-					<p class="auth-subtitle" style="color:#dc2626;font-weight:600;">{{ errorMessage || 'This link has expired or is invalid.' }}</p>
-					<p class="auth-subtitle">Password reset links expire after 30 minutes. Please request a new one.</p>
-					<ion-button expand="block" fill="outline" class="submit-button" router-link="/forgot-password">
-						Request New Link
-					</ion-button>
 				</template>
 
 				<template v-else>
@@ -242,8 +249,63 @@ onMounted(async () => {
 .switch-auth { text-align: center; margin-top: 24px; font-size: 0.85rem; color: #4b5563; }
 .switch-link { color: #05c450; font-weight: 600; text-decoration: none; margin-left: 2px; }
 .form-error { background: #fee2e2; color: #b91c1c; border-radius: 8px; padding: 8px 12px; margin-bottom: 16px; font-size: 0.85rem; }
-.rp-expired-icon { display: flex; justify-content: center; margin: 8px 0 16px; }
 .field-error { color: #b91c1c; font-size: 0.78rem; margin: 6px 0 0; }
+
+/* ── Expired / invalid link state — same clean centered-card design as the
+      expired email-change link (VerifyEmailChangePage) ── */
+.rp-expired-card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	padding: 28px 0 8px;
+}
+.rp-expired-icon-wrap { margin-bottom: 16px; }
+.rp-expired-icon {
+	width: 56px;
+	height: 56px;
+	border-radius: 50%;
+	background: #fef2f2;
+	border: 2px solid #fecaca;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin: 0 auto;
+}
+.rp-expired-heading {
+	font-size: 1.25rem;
+	font-weight: 700;
+	color: #0f172a;
+	margin: 0 0 8px;
+}
+.rp-expired-subtext {
+	font-size: 0.88rem;
+	color: #64748b;
+	line-height: 1.65;
+	margin: 0 0 24px;
+}
+.rp-expired-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	max-width: 280px;
+	padding: 13px;
+	border-radius: 12px;
+	border: none;
+	background: #008744;
+	color: #fff;
+	font-size: 0.95rem;
+	font-weight: 700;
+	cursor: pointer;
+	text-decoration: none;
+	transition: background 0.15s;
+	box-sizing: border-box;
+}
+.rp-expired-btn:hover { background: #006d36; }
+html.ion-palette-dark .rp-expired-heading { color: #f1f5f9; }
+html.ion-palette-dark .rp-expired-subtext { color: #94a3b8; }
+html.ion-palette-dark .rp-expired-icon { background: #2a1010; border-color: #7f1d1d; }
 
 @media (min-width: 768px) {
 	.auth-layout { display: flex; align-items: center; justify-content: center; min-height: 100%; }

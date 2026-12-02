@@ -3,6 +3,17 @@ import { prisma } from '../../lib/prisma'
 import { requireAdminAuth } from '../../utils/requireAdminAuth'
 import { logAuditEvent } from '../../lib/audit-logger'
 
+// Strict TLD allowlist — same list as the registration page. No domain
+// allowlist: the admin notification address may be a corporate domain.
+const KNOWN_TLDS =
+	'com|org|net|edu|gov|mil|int|info|biz|name|pro|' +
+	'app|dev|io|ai|co|me|tv|cc|online|store|' +
+	'us|uk|ca|au|de|fr|jp|cn|br|in|mx|ph|sg|nz|za|' +
+	'ng|ke|pk|bd|id|my|th|vn|' +
+	'es|it|nl|pl|se|no|fi|dk|be|ch|at|ru|tr|' +
+	'sa|ae|eg|il|ar|cl|pe|ve'
+const STRICT_EMAIL_RE = new RegExp(`^[^\\s@]+@[^\\s@]+(\\.[^\\s@]+)*\\.(${KNOWN_TLDS})$`, 'i')
+
 /**
  * PUT /api/admin/profile
  * Lets the signed-in admin update their own display name and/or email. Only
@@ -33,8 +44,11 @@ export default defineEventHandler(async (event) => {
 	}
 
 	if (body.email !== undefined) {
-		if (typeof body.email !== 'string' || !body.email.includes('@')) {
+		if (typeof body.email !== 'string' || !STRICT_EMAIL_RE.test(body.email.trim())) {
 			throw createError({ statusCode: 400, statusMessage: 'A valid email is required.' })
+		}
+		if (body.email.trim().length > 50) {
+			throw createError({ statusCode: 400, statusMessage: 'Email is too long (max 50 characters).' })
 		}
 		data.email = body.email.trim()
 	}

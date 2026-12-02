@@ -211,15 +211,23 @@
 						}"
 					>
 						<div class="certifier-card-top">
-							<div class="certifier-logo">
+							<button
+								v-if="logo.logo_src"
+								type="button"
+								class="certifier-logo certifier-logo--clickable"
+								:title="'Zoom: ' + logo.certifier"
+								:aria-label="'Enlarge logo for ' + logo.certifier"
+								@click="openLightbox(logo.logo_src, logo.certifier)"
+							>
 								<img
-									v-if="logo.logo_src"
 									:src="logo.logo_src"
 									:alt="logo.certifier"
 									class="certifier-logo-img"
 									@error="(e) => ((e.target as HTMLImageElement).style.display = 'none')"
 								/>
-								<span v-else class="certifier-logo-fallback">☪</span>
+							</button>
+							<div v-else class="certifier-logo">
+								<span class="certifier-logo-fallback">☪</span>
 							</div>
 							<span class="status-badge" :class="logo.is_active ? 'status-active' : 'status-inactive'">
 								{{ logo.is_active ? 'Active' : 'Inactive' }}
@@ -475,9 +483,16 @@
 									<td class="cell-id">#{{ row.id }}</td>
 									<td class="product-cell-name">
 										<div class="product-name-line">
-											<span v-if="row.thumb" class="product-thumb-wrap">
+											<button
+												v-if="row.thumb"
+												type="button"
+												class="product-thumb-wrap product-thumb--clickable"
+												:title="'Zoom: ' + row.product_name"
+												:aria-label="'Enlarge product image for ' + row.product_name"
+												@click="openLightbox(row.thumb, row.product_name)"
+											>
 												<img :src="row.thumb" :alt="row.product_name" class="product-thumb" @error="(e) => ((e.target as HTMLImageElement).style.display = 'none')" />
-											</span>
+											</button>
 											<span v-else class="product-thumb-wrap product-thumb-placeholder"></span>
 											<span class="product-name-text">{{ row.product_name }}</span>
 										</div>
@@ -746,6 +761,14 @@
 			<div v-if="halalToast.visible" class="product-toast">{{ halalToast.message }}</div>
 		</Teleport>
 
+		<!-- ══════════════════ IMAGE LIGHTBOX (zoom) ══════════════════ -->
+		<ImageLightbox
+			:is-open="lightbox.open"
+			:src="lightbox.src"
+			:alt="lightbox.title"
+			@close="lightbox.open = false"
+		/>
+
 		<!-- ══════════════════ MANAGE CATEGORIES MODAL ══════════════════ -->
 		<ManageCategoriesModal
 			:open="showManageCategories"
@@ -781,6 +804,7 @@ import ConfirmDeleteModal from '@/components/admin/ConfirmDeleteModal.vue'
 import ManageCategoriesModal from '@/components/admin/ManageCategoriesModal.vue'
 import EditProductModal from '@/components/admin/EditProductModal.vue'
 import AddAllergenModal from '@/components/admin/AddAllergenModal.vue'
+import ImageLightbox from '@/components/ImageLightbox.vue'
 
 type TabType = 'allergen' | 'halal' | 'ingredient' | 'products'
 
@@ -839,6 +863,18 @@ interface MappingRow {
 }
 
 const activeTab = ref<TabType>('allergen')
+
+// ── Image lightbox (product / certifier logos) ───────────────────────────
+const lightbox = ref<{ open: boolean; src: string; title: string }>({
+	open: false,
+	src: '',
+	title: '',
+})
+
+function openLightbox(src: string | null | undefined, title: string): void {
+	if (!src) return
+	lightbox.value = { open: true, src, title }
+}
 const searchQuery = ref('')
 const ingredientAllergenFilter = ref<'all' | number>('all')
 const isLoading = ref(false)
@@ -2356,6 +2392,15 @@ html.ion-palette-dark .cert-btn-delete:hover { background: rgba(220, 38, 38, 0.2
 }
 .product-thumb-placeholder { background: #f1f5f9; }
 .product-thumb { width: 100%; height: 100%; object-fit: contain; }
+.product-thumb--clickable, .certifier-logo--clickable {
+	cursor: zoom-in;
+	padding: 0;
+	transition: border-color 0.15s, box-shadow 0.15s;
+}
+.product-thumb--clickable:hover, .certifier-logo--clickable:hover {
+	border-color: #008744;
+	box-shadow: 0 0 0 3px rgba(0, 135, 68, 0.12);
+}
 .product-name-text { font-weight: 600; color: #0f172a; font-size: 0.9rem; }
 .product-meta-line {
 	display: flex;

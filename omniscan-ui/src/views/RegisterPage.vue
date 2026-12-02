@@ -136,7 +136,7 @@
 										v-model="email"
 										type="text"
 										placeholder="your@email.com"
-										maxlength="50"
+										maxlength="31"
 										class="custom-input"
 										:class="{ 'input-error': fieldErrors.email }"
 										:disabled="isGooglePending"
@@ -671,22 +671,9 @@ async function checkUsernameAvailability(value: string) {
 	}, 500) // 500ms debounce
 }
 
-const ALLOWED_DOMAINS = ['gmail.com', 'outlook.com', 'hotmail.com', 'yahoo.com']
-
-function isAllowedEmailDomain(emailStr: string): boolean {
-	if (!emailStr || !emailStr.includes('@')) return false
-	const domain = emailStr.split('@').pop()?.toLowerCase()
-	return domain ? ALLOWED_DOMAINS.includes(domain) : false
-}
-
-const KNOWN_TLDS =
-	'com|org|net|edu|gov|mil|int|info|biz|name|pro|' +
-	'app|dev|io|ai|co|me|tv|cc|online|store|' +
-	'us|uk|ca|au|de|fr|jp|cn|br|in|mx|ph|sg|nz|za|' +
-	'ng|ke|pk|bd|id|my|th|vn|' +
-	'es|it|nl|pl|se|no|fi|dk|be|ch|at|ru|tr|' +
-	'sa|ae|eg|il|ar|cl|pe|ve'
-const EMAIL_RE = new RegExp(`^[^\\s@]+@[^\\s@]+(\\.[^\\s@]+)*\\.(${KNOWN_TLDS})$`, 'i')
+// Strict email validation + registration-only domain allowlist, shared with
+// the email-change flows (see src/utils/emailValidation.ts).
+import { isAllowedEmailDomain, isValidRegistrationEmail } from '@/utils/emailValidation'
 
 interface Allergen {
 	id: number
@@ -854,7 +841,7 @@ async function handleRegister(): Promise<void> {
 		return
 	}
 
-	if (!EMAIL_RE.test(email.value) || !isAllowedEmailDomain(email.value)) {
+	if (!isValidRegistrationEmail(email.value)) {
 		fieldErrors.email = true
 		errorMessage.value = 'Only @gmail.com, @outlook.com, @hotmail.com, and @yahoo.com emails are accepted.'
 		void revealError()

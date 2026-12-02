@@ -4,6 +4,17 @@ import { prisma } from '../../../lib/prisma'
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-default-jwt-secret'
 
+// Strict TLD allowlist — mirrors the registration-page regex. No domain
+// allowlist: email changes may target any valid domain (corporate, university).
+const KNOWN_TLDS =
+	'com|org|net|edu|gov|mil|int|info|biz|name|pro|' +
+	'app|dev|io|ai|co|me|tv|cc|online|store|' +
+	'us|uk|ca|au|de|fr|jp|cn|br|in|mx|ph|sg|nz|za|' +
+	'ng|ke|pk|bd|id|my|th|vn|' +
+	'es|it|nl|pl|se|no|fi|dk|be|ch|at|ru|tr|' +
+	'sa|ae|eg|il|ar|cl|pe|ve'
+const EMAIL_RE = new RegExp(`^[^\\s@]+@[^\\s@]+(\\.[^\\s@]+)*\\.(${KNOWN_TLDS})$`, 'i')
+
 /**
  * PUT /api/users/email
  * Body: { new_email: string, verification_token: string }
@@ -38,8 +49,8 @@ export default defineEventHandler(async (event) => {
 		throw createError({ statusCode: 400, statusMessage: 'Verification token is required.' })
 	}
 
-	// Basic email format check.
-	if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+	// Strict format check (TLD allowlist; domain allowlist intentionally absent).
+	if (!EMAIL_RE.test(newEmail)) {
 		throw createError({ statusCode: 400, statusMessage: 'Please enter a valid email address.' })
 	}
 

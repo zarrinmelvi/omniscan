@@ -69,6 +69,36 @@
 					</template>
 				</section>
 
+				<!-- ── Update Email (admin profile) ── -->
+				<section class="gs-card">
+					<h2 class="gs-section-head">Update Email</h2>
+					<p class="gs-update-email-sub">
+						The address system notifications are delivered to. Changing it sends an update
+						to the admin profile immediately.
+					</p>
+
+					<div class="gs-field">
+						<label class="gs-label" for="admin-email-input">Email address</label>
+						<input
+							id="admin-email-input"
+							v-model="editEmail"
+							type="email"
+							inputmode="email"
+							maxlength="50"
+							placeholder="admin@company.com"
+							class="gs-input"
+							:class="{ 'gs-input--error': !!emailError }"
+							@input="emailError = ''"
+							@keydown.enter="saveProfile"
+						/>
+						<p v-if="emailError" class="gs-field-error">{{ emailError }}</p>
+					</div>
+
+					<button class="gs-btn gs-btn--email-save" :disabled="isSavingEmail" @click="saveProfile">
+						{{ isSavingEmail ? 'Saving…' : 'Save Email' }}
+					</button>
+				</section>
+
 		</div>
 
 		<div v-if="gsToast.visible" class="gs-toast">{{ gsToast.message }}</div>
@@ -79,6 +109,7 @@
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { apiFetch, ApiError } from '@/utils/api'
 import { useAdminAuthStore } from '@/stores/adminAuthStore'
+import { isValidChangeEmail, EMAIL_LOCAL_MAX_LENGTH } from '@/utils/emailValidation'
 
 const adminAuthStore = useAdminAuthStore()
 
@@ -101,6 +132,8 @@ const form = reactive({
 
 // Editable admin profile fields (separate from the auto-saving preferences).
 const editEmail = ref(adminAuthStore.admin?.email ?? '')
+const emailError = ref('')
+const isSavingEmail = ref(false)
 
 const notifyEmail = computed(() => adminAuthStore.admin?.email ?? 'omniscan.official@gmail.com')
 
@@ -173,6 +206,25 @@ watch(
 )
 
 async function saveProfile(): Promise<void> {
+	const email = editEmail.value.trim()
+	if (isSavingEmail.value) return
+
+	// Same strict validation as the consumer email-change flows: TLD regex,
+	// max 50 chars, local part <= 30. No domain allowlist — corporate and
+	// university addresses are valid here.
+	if (!isValidChangeEmail(email)) {
+		emailError.value = (email.split('@')[0]?.length ?? 0) > EMAIL_LOCAL_MAX_LENGTH
+			? 'Email is too long (local part must be 30 characters or fewer).'
+			: 'Please enter a valid email address (e.g. admin@company.com).'
+		return
+	}
+	if (email.toLowerCase() === (adminAuthStore.admin?.email ?? '').toLowerCase()) {
+		emailError.value = 'This is already your current email.'
+		return
+	}
+
+	isSavingEmail.value = true
+	emailError.value = ''
 	try {
 		const res = await apiFetch<{ success: boolean; admin: { id: number; full_name: string; email: string | null } }>(
 			'/api/admin/profile',
@@ -200,7 +252,9 @@ async function saveProfile(): Promise<void> {
 		}
 		showToast('Email saved.')
 	} catch (err) {
-		showToast(err instanceof ApiError ? err.message : 'Failed to update profile.')
+		emailError.value = err instanceof ApiError ? err.message : 'Failed to update profile.'
+	} finally {
+		isSavingEmail.value = false
 	}
 }
 
@@ -510,6 +564,16 @@ input:checked + .slider:before {
 
 .gs-input:focus {
 	border-color: #008744;
+}
+
+/* Update Email card */
+.gs-input--error { border-color: #dc2626; }
+.gs-field-error { font-size: 0.75rem; color: #dc2626; margin: 6px 0 0; }
+.gs-update-email-sub {
+	font-size: 0.8rem;
+	color: #6b7280;
+	margin: 0 0 14px;
+	line-height: 1.5;
 }
 
 .gs-hint {

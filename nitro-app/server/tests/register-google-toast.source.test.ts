@@ -20,7 +20,7 @@ describe('RegisterPage Google sign-up', () => {
 	it('handles 409 and oauth_error with the danger toast', () => {
 		expect(register).toMatch(/status === 409/)
 		expect(register).toContain("oauth_error === 'account_exists'")
-		expect(register).toContain("showToast('Account already exist', 'danger')")
+		expect(register).toContain("showToast('Account already exists. Please sign in.', 'danger')")
 		expect(register).toMatch(/handleGoogleAccountExists[\s\S]*clearPendingGoogleData/)
 	})
 })

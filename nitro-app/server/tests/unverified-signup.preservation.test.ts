@@ -210,12 +210,21 @@ describe('Google flows without register intent', () => {
 		)
 	})
 
-	it('verify.post returns requiresRegistration + pendingToken for a new Google user', async () => {
+	it('verify.post returns requiresRegistration + pendingToken for a new Google user (register intent)', async () => {
 		h.state.users = []
-		h.state.body = { idToken: 'tok' }
+		h.state.body = { idToken: 'tok', intent: 'register' }
 		const res: any = await googleVerifyHandler({} as any)
 		expect(res).toMatchObject({ success: true, requiresRegistration: true })
 		expect(typeof res.pendingToken).toBe('string')
+	})
+
+	it('verify.post rejects a new Google user on login intent with a 404', async () => {
+		h.state.users = []
+		h.state.body = { idToken: 'tok', intent: 'login' }
+		await expect(googleVerifyHandler({} as any)).rejects.toMatchObject({
+			statusCode: 404,
+			statusMessage: 'Account does not exist. Please sign up first.',
+		})
 	})
 
 	it('callback.get without register state redirects an existing user with oauth_token', async () => {
@@ -225,11 +234,20 @@ describe('Google flows without register intent', () => {
 		expect(url).toContain('/tabs/home?oauth_token=')
 	})
 
-	it('callback.get redirects a new Google user to register with oauth_pending', async () => {
+	it('callback.get redirects a new Google user (register intent) to register with oauth_pending', async () => {
+		h.state.users = []
+		h.state.query = { code: 'abc', state: 'register' }
+		const url: any = await googleCallbackHandler({} as any)
+		expect(url).toContain('/register?oauth_pending=')
+	})
+
+	it('callback.get redirects a new Google user (login intent) to login with account_not_found', async () => {
 		h.state.users = []
 		h.state.query = { code: 'abc' }
 		const url: any = await googleCallbackHandler({} as any)
-		expect(url).toContain('/register?oauth_pending=')
+		// Scenario 2 (LOGIN + no user): clear error on the login page, no
+		// auto-redirect to register.
+		expect(url).toContain('/login?oauth_error=account_not_found')
 	})
 })
 

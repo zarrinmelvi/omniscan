@@ -53,9 +53,18 @@
 				<template v-else-if="activeTab === 'resolved'">
 					<div v-for="card in resolvedCards" :key="card.id" class="logo-card logo-card--resolved">
 						<div class="logo-card-collapsed">
-							<div class="logo-thumb">
-								<img v-if="card.thumb" :src="card.thumb" :alt="card.title" class="logo-img" />
-								<span v-else class="logo-placeholder">Logo</span>
+							<button
+								v-if="card.thumb"
+								type="button"
+								class="logo-thumb logo-thumb--clickable"
+								:title="'Zoom: ' + card.title"
+								:aria-label="'Enlarge logo for ' + card.title"
+								@click="openLightbox(card.thumb, card.title)"
+							>
+								<img :src="card.thumb" :alt="card.title" class="logo-img" />
+							</button>
+							<div v-else class="logo-thumb">
+								<span class="logo-placeholder">Logo</span>
 							</div>
 							<div class="logo-collapsed-info">
 								<div class="logo-card-title">{{ card.title }}</div>
@@ -88,9 +97,18 @@
 						<!-- COLLAPSED state -->
 						<template v-if="expandedId !== card.id">
 							<div class="logo-card-collapsed">
-								<div class="logo-thumb">
-									<img v-if="card.thumb" :src="card.thumb" :alt="card.title" class="logo-img" />
-									<span v-else class="logo-placeholder">Logo</span>
+								<button
+									v-if="card.thumb"
+									type="button"
+									class="logo-thumb logo-thumb--clickable"
+									:title="'Zoom: ' + card.title"
+									:aria-label="'Enlarge logo for ' + card.title"
+									@click="openLightbox(card.thumb, card.title)"
+								>
+									<img :src="card.thumb" :alt="card.title" class="logo-img" />
+								</button>
+								<div v-else class="logo-thumb">
+									<span class="logo-placeholder">Logo</span>
 								</div>
 								<div class="logo-collapsed-info">
 									<div class="logo-card-title">{{ card.title }}</div>
@@ -104,9 +122,18 @@
 						<template v-else>
 							<div class="logo-card-expanded">
 								<div class="logo-expanded-top">
-									<div class="logo-thumb-lg">
-										<img v-if="card.thumb" :src="card.thumb" :alt="card.title" class="logo-img" />
-										<div v-else class="logo-crop-placeholder">
+									<button
+										v-if="card.thumb"
+										type="button"
+										class="logo-thumb-lg logo-thumb--clickable"
+										:title="'Zoom: ' + card.title"
+										:aria-label="'Enlarge logo for ' + card.title"
+										@click="openLightbox(card.thumb, card.title)"
+									>
+										<img :src="card.thumb" :alt="card.title" class="logo-img" />
+									</button>
+									<div v-else class="logo-thumb-lg">
+										<div class="logo-crop-placeholder">
 											<span>Logo crop</span>
 										</div>
 									</div>
@@ -208,6 +235,14 @@
 			</Transition>
 		</Teleport>
 
+		<!-- ── Logo lightbox (zoom) ────────────────────────────────── -->
+		<ImageLightbox
+			:is-open="lightbox.open"
+			:src="lightbox.src"
+			:alt="lightbox.title"
+			@close="lightbox.open = false"
+		/>
+
 	</div>
 </template>
 
@@ -216,6 +251,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { apiFetch, ApiError } from '@/utils/api'
 import { useAdminAuthStore } from '@/stores/adminAuthStore'
+import ImageLightbox from '@/components/ImageLightbox.vue'
 
 // ── Types ────────────────────────────────────────────────────────────────
 interface FlaggedScanRaw {
@@ -282,6 +318,18 @@ const adminName = computed(() => adminStore.admin?.full_name ?? 'Admin')
 
 const rootEl = ref<HTMLElement | null>(null)
 const page = ref(1)
+
+// ── Logo lightbox ────────────────────────────────────────────────────────
+const lightbox = ref<{ open: boolean; src: string; title: string }>({
+	open: false,
+	src: '',
+	title: '',
+})
+
+function openLightbox(src: string | null, title: string): void {
+	if (!src) return
+	lightbox.value = { open: true, src, title }
+}
 const PAGE_SIZE = 10
 const pagination = ref<{ page: number; page_size: number; total: number; total_pages: number } | null>(null)
 
@@ -688,6 +736,16 @@ html.ion-palette-dark .outcome-badge--dismissed { background: rgba(156, 163, 175
 	font-size: 0.7rem;
 	color: #9ca3af;
 	border: 1px solid #e5e7eb;
+}
+.logo-thumb--clickable {
+	cursor: zoom-in;
+	padding: 0;
+	border: 1px solid #e5e7eb;
+	transition: border-color 0.15s, box-shadow 0.15s;
+}
+.logo-thumb--clickable:hover {
+	border-color: #008744;
+	box-shadow: 0 0 0 3px rgba(0, 135, 68, 0.12);
 }
 .logo-img { width: 100%; height: 100%; object-fit: contain; }
 .logo-collapsed-info { flex: 1; min-width: 0; }

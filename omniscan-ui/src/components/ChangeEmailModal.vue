@@ -114,6 +114,7 @@
 <script setup lang="ts">
 import { ref, watch, nextTick } from 'vue'
 import { apiFetch, ApiError } from '@/utils/api'
+import { isValidChangeEmail, EMAIL_LOCAL_MAX_LENGTH } from '@/utils/emailValidation'
 
 const props = defineProps<{ isOpen: boolean }>()
 const emit  = defineEmits<{
@@ -137,8 +138,6 @@ const resendTimer        = ref(0)
 
 const newEmailInputEl = ref<HTMLInputElement | null>(null)
 const codeInputEl     = ref<HTMLInputElement | null>(null)
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 let resendInterval: ReturnType<typeof setInterval> | undefined
 
@@ -193,8 +192,10 @@ async function submitNewEmail(): Promise<void> {
 	const email = newEmailInput.value.trim()
 	if (!email || isRequesting.value) return
 
-	if (!EMAIL_RE.test(email)) {
-		requestError.value = 'Please enter a valid email address.'
+	if (!isValidChangeEmail(email)) {
+		requestError.value = (email.split('@')[0]?.length ?? 0) > EMAIL_LOCAL_MAX_LENGTH
+			? 'Email is too long (local part must be 30 characters or fewer).'
+			: 'Please enter a valid email address (e.g. name@up.edu.ph).'
 		return
 	}
 

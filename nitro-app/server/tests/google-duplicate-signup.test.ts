@@ -122,10 +122,12 @@ describe('google/register.post', () => {
 })
 
 describe('google/callback.get', () => {
-	it.each(['register', 'mobile:register'])('state=%s + existing user redirects to register with account_exists', async (state) => {
+	it.each(['register', 'mobile:register'])('state=%s + existing user redirects to login with account_exists', async (state) => {
 		h.state.query = { code: 'abc', state }
 		const url: any = await callbackHandler({} as any)
-		expect(url).toContain('/register?oauth_error=account_exists')
+		// Scenario 3 (REGISTER + user exists): force the Login flow —
+		// no session, no account updates.
+		expect(url).toContain('/login?oauth_error=account_exists')
 		expect(url).not.toContain('oauth_token')
 		expect(anyWrites()).toBe(0)
 	})

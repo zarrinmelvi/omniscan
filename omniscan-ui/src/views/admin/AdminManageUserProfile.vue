@@ -399,6 +399,7 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { apiFetch, ApiError } from '@/utils/api'
+import { onIonViewWillEnter } from '@ionic/vue'
 
 interface ApiUserRow {
 	id: number
@@ -881,6 +882,9 @@ const pagedPantryItems = computed(() => {
 watch(pantrySearch, () => { pantryPage.value = 1 })
 
 onMounted(fetchUsers)
+// Re-fetch every time the admin navigates back to this page — the component
+// stays alive in the router cache so onMounted only fires once.
+onIonViewWillEnter(fetchUsers)
 onBeforeUnmount(() => {
 	if (searchTimer) clearTimeout(searchTimer)
 })

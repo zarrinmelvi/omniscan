@@ -67,22 +67,11 @@ export default defineEventHandler(async (event) => {
         let user = await prisma.user.findUnique({ where: { email } })
 
         if (!user) {
-            // New user - create temporary token and redirect to registration
-            const tempToken = jwt.sign(
-                {
-                    type: 'google_pending',
-                    email: profile.email,
-                    firstName,
-                    lastName,
-                    googleId: profile.id,
-                    picture: profile.picture ?? null,
-                },
-                JWT_SECRET,
-                { expiresIn: '30m' }
-            )
-
+            // New user on web login flow — do NOT redirect to register.
+            // Show an error on the login page instead so the user knows they
+            // must create an account first.
             const FRONTEND_URL = process.env.FRONTEND_URL || 'https://omniscan.website'
-            return sendRedirect(event, `${FRONTEND_URL}/register?oauth_pending=${encodeURIComponent(tempToken)}`)
+            return sendRedirect(event, `${FRONTEND_URL}/login?oauth_error=account_not_found`)
         }
 
         // Sign-up attempt for an email that already has an account: no session, no updates

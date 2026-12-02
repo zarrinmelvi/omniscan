@@ -60,6 +60,10 @@
 						Google sign-in was cancelled. Try again or use your email.
 					</div>
 
+					<div v-if="googleNoAccount" class="banner-warning">
+						No account found for that Google address. Please <router-link to="/register" class="switch-link">sign up</router-link> first.
+					</div>
+
 					<div v-if="resendSuccess" class="form-success">
 						Verification email sent! Check your inbox.
 					</div>
@@ -144,6 +148,7 @@ const route = useRoute()
 const router = useRouter()
 
 const googleCancelled = computed(() => route.query.google_cancelled === '1')
+const googleNoAccount = computed(() => route.query.oauth_error === 'account_not_found')
 const isGoogleSubmitting = ref(false)
 
 async function showToast(message: string, color: 'success' | 'danger' | 'warning' = 'danger') {
@@ -208,22 +213,10 @@ async function handleGoogleSignIn(): Promise<void> {
 			}))
 
 			if (verifyResponse.requiresRegistration && verifyResponse.pendingToken) {
-				console.log('[GoogleSignIn] STEP 6a: new account — routing to /register')
-				const raw = verifyResponse.pendingToken
-				const parts = raw.split('.')
-				const payloadJson = atob(parts[1].replace(/-/g, '+').replace(/_/g, '/'))
-				const payload = JSON.parse(payloadJson)
-
-				authStore.setPendingGoogleData({
-					email: payload.email,
-					firstName: payload.firstName,
-					lastName: payload.lastName,
-					googleId: payload.googleId,
-					username: payload.email.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '').slice(0, 15) || 'user',
-					pendingToken: raw,
-				})
-
-				router.push('/register')
+				console.log('[GoogleSignIn] STEP 6a: no account found — showing error toast')
+				// Do NOT redirect to /register from the login screen. The user tried
+				// to sign in but has no account. Show a clear message and stay here.
+				void showToast('No account found for that Google address. Please sign up first.', 'danger')
 			} else if (verifyResponse.token) {
 				// Pass skipCheck=true so checkAuth() is NOT called here on native.
 				// checkAuth fires a network request that can fail before the native

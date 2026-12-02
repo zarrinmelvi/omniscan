@@ -151,6 +151,15 @@ const googleCancelled = computed(() => route.query.google_cancelled === '1')
 const googleNoAccount = computed(() => route.query.oauth_error === 'account_not_found')
 const isGoogleSubmitting = ref(false)
 
+// Decode (NOT verify) the pending-registration JWT the backend sends for
+// new Google users, so the Register page can pre-fill their profile.
+function decodeJwtPayload<T = Record<string, unknown>>(token: string): T {
+	const part = token.split('.')[1]
+	if (!part) throw new Error('Malformed token')
+	const normalized = part.replace(/-/g, '+').replace(/_/g, '/')
+	return JSON.parse(atob(normalized))
+}
+
 async function showToast(message: string, color: 'success' | 'danger' | 'warning' = 'danger') {
 	const toast = await toastController.create({
 		message,
@@ -213,10 +222,31 @@ async function handleGoogleSignIn(): Promise<void> {
 			}))
 
 			if (verifyResponse.requiresRegistration && verifyResponse.pendingToken) {
-				console.log('[GoogleSignIn] STEP 6a: no account found — showing error toast')
-				// Do NOT redirect to /register from the login screen. The user tried
-				// to sign in but has no account. Show a clear message and stay here.
-				void showToast('No account found for that Google address. Please sign up first.', 'danger')
+				console.log('[GoogleSignIn] STEP 6a: no account found — handing off to /register')
+				// New user: hand the pending registration token to the Register
+				// page so the Google profile pre-fills the form and they can
+				// actually create the account (previously this looped: toast +
+				// stay on /login).
+				const payload = decodeJwtPayload<any>(verifyResponse.pendingToken)
+				if (payload.type !== 'google_pending' || !payload.email) {
+					throw new Error('Unexpected pending registration token.')
+				}
+				const suggestedUsername =
+					String(payload.email)
+						.split('@')[0]
+						.replace(/[^a-zA-Z0-9_]/g, '')
+						.slice(0, 15) || 'user'
+
+				authStore.setPendingGoogleData({
+					email: payload.email,
+					firstName: payload.firstName,
+					lastName: payload.lastName,
+					googleId: payload.googleId,
+					username: suggestedUsername,
+					pendingToken: verifyResponse.pendingToken,
+				})
+
+				router.replace('/register')
 			} else if (verifyResponse.token) {
 				// Pass skipCheck=true so checkAuth() is NOT called here on native.
 				// checkAuth fires a network request that can fail before the native

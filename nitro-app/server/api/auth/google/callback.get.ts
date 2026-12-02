@@ -61,21 +61,36 @@ export default defineEventHandler(async (event) => {
         const email = profile.email.toLowerCase()
         const firstName = profile.given_name?.trim() || profile.name?.split(' ')[0] || 'User'
         const lastName = profile.family_name?.trim() || profile.name?.split(' ').slice(1).join(' ') || ''
-        const fullName = `${firstName} ${lastName}`.trim()
+
+        // Parse the OAuth state up front so the intent is known before the
+        // user lookup — a brand-new user who clicked "Sign up with Google"
+        // must land on /register, not be bounced back to /login.
+        const { mobile: stateMobile, intent } = parseGoogleState(query.state)
 
         // 3. Find existing user
         let user = await prisma.user.findUnique({ where: { email } })
 
         if (!user) {
-            // New user on web login flow — do NOT redirect to register.
-            // Show an error on the login page instead so the user knows they
-            // must create an account first.
-            const FRONTEND_URL = process.env.FRONTEND_URL || 'https://omniscan.website'
-            return sendRedirect(event, `${FRONTEND_URL}/login?oauth_error=account_not_found`)
+            // New user: hand the frontend a short-lived pending registration
+            // token (same shape as /api/auth/google/verify) so the Register
+            // page can pre-fill the Google profile and complete sign-up.
+            const pendingToken = jwt.sign(
+                {
+                    type: 'google_pending',
+                    email,
+                    firstName,
+                    lastName,
+                    googleId: profile.id,
+                    picture: profile.picture ?? null,
+                },
+                JWT_SECRET!,
+                { expiresIn: '30m' }
+            )
+
+            return sendRedirect(event, `${OAUTH_FRONTEND_REGISTER}?oauth_pending=${encodeURIComponent(pendingToken)}`)
         }
 
         // Sign-up attempt for an email that already has an account: no session, no updates
-        const { mobile: stateMobile, intent } = parseGoogleState(query.state)
         if (intent === 'register') {
             return sendRedirect(event, `${OAUTH_FRONTEND_REGISTER}?oauth_error=account_exists`)
         }

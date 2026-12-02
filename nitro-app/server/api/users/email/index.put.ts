@@ -1,20 +1,19 @@
 import { defineEventHandler, readBody, createError } from 'h3'
 import jwt from 'jsonwebtoken'
 import { prisma } from '../../../lib/prisma'
-import { requireAuth } from '../../../utils/requireAuth'
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-default-jwt-secret'
 
 /**
  * PUT /api/users/email
  * Body: { new_email: string, verification_token: string }
- * Authenticated. Validates the short-lived JWT issued by verify-code, checks
- * the new email is not already in use, then updates the user's email and marks
- * it as verified (email was just confirmed via OTP on their old address).
+ * PUBLIC — no session cookie required. The verification_token (a short-lived
+ * JWT issued by verify-link.get.ts or verify-code.post.ts) is the sole
+ * proof of identity. userId is extracted from the token itself, not from a
+ * session, because this endpoint is called from VerifyEmailChangePage which
+ * the user opens from an email link while unauthenticated.
  */
 export default defineEventHandler(async (event) => {
-	const authUser = requireAuth(event)
-
 	const body = (await readBody(event).catch(() => null)) as {
 		new_email?: unknown
 		verification_token?: unknown
@@ -44,7 +43,7 @@ export default defineEventHandler(async (event) => {
 		throw createError({ statusCode: 400, statusMessage: 'Please enter a valid email address.' })
 	}
 
-	// Validate the short-lived JWT from the verify-code step.
+	// Validate the short-lived JWT — userId lives inside it, no session needed.
 	let payload: { userId: number; type: string }
 	try {
 		payload = jwt.verify(verificationToken, JWT_SECRET) as { userId: number; type: string }
@@ -52,7 +51,7 @@ export default defineEventHandler(async (event) => {
 		throw createError({ statusCode: 400, statusMessage: 'Verification session has expired. Please start over.' })
 	}
 
-	if (payload.type !== 'email_change_verified' || payload.userId !== authUser.id) {
+	if (payload.type !== 'email_change_verified' || !payload.userId) {
 		throw createError({ statusCode: 400, statusMessage: 'Invalid verification token.' })
 	}
 
@@ -63,10 +62,10 @@ export default defineEventHandler(async (event) => {
 	}
 
 	await prisma.user.update({
-		where: { id: authUser.id },
+		where: { id: payload.userId },
 		data: {
 			email:          newEmail,
-			email_verified: true,   // OTP on old email serves as identity proof
+			email_verified: true,
 		},
 	})
 

@@ -13,18 +13,49 @@
 					</button>
 				</div>
 
-				<!-- ── STEP: sending (initial spinner while code is dispatched) ── -->
-				<div v-if="step === 'sending'" class="ce-center">
+				<!-- ── STEP 1: new-email — user enters desired new address ── -->
+				<template v-if="step === 'new-email'">
+					<h2 class="ce-heading">Change Email</h2>
+					<p class="ce-subtext">Enter the new email address you'd like to use. We'll send a verification code to confirm you own it.</p>
+
+					<div class="ce-field">
+						<input
+							ref="newEmailInputEl"
+							v-model="newEmailInput"
+							type="email"
+							inputmode="email"
+							maxlength="50"
+							placeholder="New email address"
+							class="ce-input"
+							:class="{ 'ce-input--error': !!requestError }"
+							:disabled="isRequesting"
+							@keydown.enter="submitNewEmail"
+						/>
+						<p v-if="requestError" class="ce-field-error">{{ requestError }}</p>
+					</div>
+
+					<button
+						class="ce-btn-primary"
+						:disabled="!newEmailInput.trim() || isRequesting"
+						@click="submitNewEmail"
+					>
+						<span v-if="isRequesting" class="ce-btn-spinner"></span>
+						<span v-else>Send Verification Code</span>
+					</button>
+				</template>
+
+				<!-- ── STEP: sending (brief spinner after request-change) ── -->
+				<div v-else-if="step === 'sending'" class="ce-center">
 					<div class="ce-spinner"></div>
-					<p class="ce-sending-text">Sending code…</p>
+					<p class="ce-sending-text">Sending code to {{ maskedPendingEmail || 'your new email' }}…</p>
 				</div>
 
-				<!-- ── STEP: verify — OTP input ── -->
+				<!-- ── STEP 2: verify — OTP sent to the NEW email ── -->
 				<template v-else-if="step === 'verify'">
 					<h2 class="ce-heading">We sent you a code</h2>
 					<p class="ce-subtext">
 						Enter the verification code sent to
-						<strong>{{ maskedEmail }}</strong>.
+						<strong>{{ maskedPendingEmail }}</strong>.
 					</p>
 
 					<div class="ce-field">
@@ -38,7 +69,7 @@
 							class="ce-input"
 							:class="{ 'ce-input--error': !!verifyError }"
 							@input="onCodeInput"
-							@keydown.enter="submitCode"
+							@keydown.enter="verifyChange"
 						/>
 						<p v-if="verifyError" class="ce-field-error">{{ verifyError }}</p>
 					</div>
@@ -46,7 +77,7 @@
 					<button
 						class="ce-btn-primary"
 						:disabled="codeInput.length !== 6 || isVerifying"
-						@click="submitCode"
+						@click="verifyChange"
 					>
 						<span v-if="isVerifying" class="ce-btn-spinner"></span>
 						<span v-else>Verify Code</span>
@@ -62,41 +93,7 @@
 					</div>
 				</template>
 
-				<!-- ── STEP: new-email — input new address ── -->
-				<template v-else-if="step === 'new-email'">
-					<div class="ce-success-icon">
-						<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#008744" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-							<polyline points="20 6 9 17 4 12" />
-						</svg>
-					</div>
-					<h2 class="ce-heading">Identity verified</h2>
-					<p class="ce-subtext">Enter the new email address you'd like to use for your account.</p>
-
-					<div class="ce-field">
-						<input
-							v-model="newEmailInput"
-							type="email"
-							inputmode="email"
-							maxlength="50"
-							placeholder="New email address"
-							class="ce-input"
-							:class="{ 'ce-input--error': !!updateError }"
-							@keydown.enter="submitNewEmail"
-						/>
-						<p v-if="updateError" class="ce-field-error">{{ updateError }}</p>
-					</div>
-
-					<button
-						class="ce-btn-primary"
-						:disabled="!newEmailInput.trim() || isUpdating"
-						@click="submitNewEmail"
-					>
-						<span v-if="isUpdating" class="ce-btn-spinner"></span>
-						<span v-else>Save New Email</span>
-					</button>
-				</template>
-
-				<!-- ── STEP: done ── -->
+				<!-- ── STEP 3: done ── -->
 				<template v-else-if="step === 'done'">
 					<div class="ce-success-icon ce-success-icon--large">
 						<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#008744" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -124,117 +121,125 @@ const emit  = defineEmits<{
 	(e: 'done', newEmail: string): void
 }>()
 
-type Step = 'sending' | 'verify' | 'new-email' | 'done'
+type Step = 'new-email' | 'sending' | 'verify' | 'done'
 
 // ── State ─────────────────────────────────────────────────────────────────────
-const step           = ref<Step>('sending')
-const maskedEmail    = ref('')
-const codeInput      = ref('')
-const newEmailInput  = ref('')
-const verifyError    = ref('')
-const updateError    = ref('')
-const isVerifying    = ref(false)
-const isResending    = ref(false)
-const isUpdating     = ref(false)
-const resendTimer    = ref(0)
-const verifyToken    = ref('')   // JWT returned by verify-code, consumed by PUT /email
-const codeInputEl   = ref<HTMLInputElement | null>(null)
+const step               = ref<Step>('new-email')
+const newEmailInput      = ref('')
+const maskedPendingEmail = ref('')   // masked new email shown in verify step
+const codeInput          = ref('')
+const requestError       = ref('')   // errors on the new-email form
+const verifyError        = ref('')   // errors on the OTP form
+const isRequesting       = ref(false)
+const isVerifying        = ref(false)
+const isResending        = ref(false)
+const resendTimer        = ref(0)
+
+const newEmailInputEl = ref<HTMLInputElement | null>(null)
+const codeInputEl     = ref<HTMLInputElement | null>(null)
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 let resendInterval: ReturnType<typeof setInterval> | undefined
 
 // ── Lifecycle ─────────────────────────────────────────────────────────────────
-watch(() => props.isOpen, (val) => {
+watch(() => props.isOpen, async (val) => {
 	if (val) {
 		reset()
-		void sendCode()
+		await nextTick()
+		newEmailInputEl.value?.focus()
 	} else {
 		stopTimer()
 	}
 })
 
 function reset(): void {
-	step.value          = 'sending'
-	maskedEmail.value   = ''
-	codeInput.value     = ''
-	newEmailInput.value = ''
-	verifyError.value   = ''
-	updateError.value   = ''
-	isVerifying.value   = false
-	isResending.value   = false
-	isUpdating.value    = false
-	resendTimer.value   = 0
-	verifyToken.value   = ''
+	step.value               = 'new-email'
+	newEmailInput.value      = ''
+	maskedPendingEmail.value = ''
+	codeInput.value          = ''
+	requestError.value       = ''
+	verifyError.value        = ''
+	isRequesting.value       = false
+	isVerifying.value        = false
+	isResending.value        = false
+	resendTimer.value        = 0
 	stopTimer()
 }
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
+// ── Timer helpers ─────────────────────────────────────────────────────────────
 function startTimer(seconds = 60): void {
 	stopTimer()
 	resendTimer.value = seconds
 	resendInterval = setInterval(() => {
-		if (resendTimer.value > 0) {
-			resendTimer.value--
-		} else {
-			stopTimer()
-		}
+		if (resendTimer.value > 0) resendTimer.value--
+		else stopTimer()
 	}, 1000)
 }
 
 function stopTimer(): void {
-	if (resendInterval) {
-		clearInterval(resendInterval)
-		resendInterval = undefined
-	}
+	if (resendInterval) { clearInterval(resendInterval); resendInterval = undefined }
 }
 
-/** Only allow numeric input; auto-submit at 6 digits */
+// ── OTP input helper ──────────────────────────────────────────────────────────
 function onCodeInput(): void {
 	codeInput.value = codeInput.value.replace(/\D/g, '').slice(0, 6)
 	verifyError.value = ''
-	if (codeInput.value.length === 6) void submitCode()
+	if (codeInput.value.length === 6) void verifyChange()
 }
 
-// ── API calls ─────────────────────────────────────────────────────────────────
-async function sendCode(): Promise<void> {
+// ── Phase 1: submit new email, send OTP to it ─────────────────────────────────
+async function submitNewEmail(): Promise<void> {
+	const email = newEmailInput.value.trim()
+	if (!email || isRequesting.value) return
+
+	if (!EMAIL_RE.test(email)) {
+		requestError.value = 'Please enter a valid email address.'
+		return
+	}
+
+	isRequesting.value = true
+	requestError.value = ''
 	step.value = 'sending'
+
 	try {
-		const res = await apiFetch<{ success: boolean; masked_email: string; cooldown_seconds: number }>(
-			'/api/users/email/send-code',
-			{ method: 'POST' },
+		const res = await apiFetch<{ success: boolean; masked_pending_email: string; cooldown_seconds: number }>(
+			'/api/users/email/request-change',
+			{ method: 'POST', body: { new_email: email } },
 		)
-		maskedEmail.value = res.masked_email
+		maskedPendingEmail.value = res.masked_pending_email
 		step.value = 'verify'
 		startTimer(res.cooldown_seconds ?? 60)
 		await nextTick()
 		codeInputEl.value?.focus()
 	} catch (err) {
-		// If a cooldown is active on first open, extract remaining seconds.
+		step.value = 'new-email'
 		const data = (err as any)?.data
 		if (data?.cooldown_seconds) {
-			maskedEmail.value = maskedEmail.value || '…'
+			// A code was already sent — go straight to verify.
+			maskedPendingEmail.value = maskedPendingEmail.value || email.replace(/^(.).*@/, '$1***@')
 			step.value = 'verify'
 			startTimer(data.cooldown_seconds)
 		} else {
-			// Show error inline on verify step so the user isn't stuck.
-			maskedEmail.value = '…'
-			step.value = 'verify'
-			verifyError.value = err instanceof ApiError ? err.message : 'Failed to send code. Try again.'
+			requestError.value = err instanceof ApiError ? err.message : 'Failed to send code. Please try again.'
 		}
+	} finally {
+		isRequesting.value = false
 	}
 }
 
-async function submitCode(): Promise<void> {
+// ── Phase 2: verify OTP → DB updated ─────────────────────────────────────────
+async function verifyChange(): Promise<void> {
 	if (codeInput.value.length !== 6 || isVerifying.value) return
 	isVerifying.value = true
 	verifyError.value = ''
 	try {
-		const res = await apiFetch<{ success: boolean; verification_token: string }>(
-			'/api/users/email/verify-code',
-			{ method: 'POST', body: { code: codeInput.value } },
-		)
-		verifyToken.value = res.verification_token
+		await apiFetch('/api/users/email/verify-change', {
+			method: 'POST',
+			body: { code: codeInput.value },
+		})
 		stopTimer()
-		step.value = 'new-email'
+		step.value = 'done'
 	} catch (err) {
 		verifyError.value = err instanceof ApiError ? err.message : 'Verification failed. Please try again.'
 	} finally {
@@ -242,17 +247,18 @@ async function submitCode(): Promise<void> {
 	}
 }
 
+// ── Resend: re-use the same new email, send a fresh code ──────────────────────
 async function resendCode(): Promise<void> {
 	if (isResending.value || resendTimer.value > 0) return
 	isResending.value = true
 	verifyError.value = ''
 	codeInput.value   = ''
 	try {
-		const res = await apiFetch<{ success: boolean; masked_email: string; cooldown_seconds: number }>(
-			'/api/users/email/send-code',
-			{ method: 'POST' },
+		const res = await apiFetch<{ success: boolean; masked_pending_email: string; cooldown_seconds: number }>(
+			'/api/users/email/request-change',
+			{ method: 'POST', body: { new_email: newEmailInput.value.trim() } },
 		)
-		maskedEmail.value = res.masked_email
+		maskedPendingEmail.value = res.masked_pending_email
 		startTimer(res.cooldown_seconds ?? 60)
 		await nextTick()
 		codeInputEl.value?.focus()
@@ -260,30 +266,6 @@ async function resendCode(): Promise<void> {
 		verifyError.value = err instanceof ApiError ? err.message : 'Failed to resend code.'
 	} finally {
 		isResending.value = false
-	}
-}
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
-async function submitNewEmail(): Promise<void> {
-	const email = newEmailInput.value.trim()
-	if (!email || isUpdating.value) return
-	if (!EMAIL_RE.test(email)) {
-		updateError.value = 'Please enter a valid email address.'
-		return
-	}
-	isUpdating.value  = true
-	updateError.value = ''
-	try {
-		await apiFetch('/api/users/email', {
-			method: 'PUT',
-			body: { new_email: email, verification_token: verifyToken.value },
-		})
-		step.value = 'done'
-	} catch (err) {
-		updateError.value = err instanceof ApiError ? err.message : 'Failed to update email. Please try again.'
-	} finally {
-		isUpdating.value = false
 	}
 }
 

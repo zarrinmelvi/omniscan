@@ -9,6 +9,8 @@ interface ProfileUpdateBody {
 	first_name?: string
 	last_name?: string
 	username?: string
+	gender?: string
+	birthday?: string
 	halal_pref?: boolean
 	allergen_ids?: number[]
 	avatar_base64?: string | null
@@ -71,11 +73,21 @@ function validateBody(body: Record<string, unknown>): ProfileUpdateBody {
 		throw createError({ statusCode: 400, statusMessage: 'Invalid body field: "push_notifications_enabled" must be a boolean.' })
 	}
 
+	if (typeof body.gender !== 'undefined' && typeof body.gender !== 'string') {
+		throw createError({ statusCode: 400, statusMessage: 'Invalid body field: "gender" must be a string.' })
+	}
+
+	if (typeof body.birthday !== 'undefined' && body.birthday !== null && typeof body.birthday !== 'string') {
+		throw createError({ statusCode: 400, statusMessage: 'Invalid body field: "birthday" must be a string or null.' })
+	}
+
 	return {
 		name: body.name as string | undefined,
 		first_name: body.first_name as string | undefined,
 		last_name: body.last_name as string | undefined,
 		username: body.username as string | undefined,
+		gender: body.gender as string | undefined,
+		birthday: body.birthday as string | undefined,
 		halal_pref: body.halal_pref as boolean | undefined,
 		allergen_ids: (body.allergen_ids as number[] | undefined)?.map(Number),
 		avatar_base64: body.avatar_base64 as string | null | undefined,
@@ -88,7 +100,7 @@ export default eventHandler(async (event) => {
 	const authUser = requireAuth(event) // CHANGED — was manual event.context.user check
 
 	const rawBody = await readBody(event)
-	const { name, first_name, last_name, username, halal_pref, allergen_ids, avatar_base64, custom_preferences, push_notifications_enabled } = validateBody(rawBody)
+	const { name, first_name, last_name, username, gender, birthday, halal_pref, allergen_ids, avatar_base64, custom_preferences, push_notifications_enabled } = validateBody(rawBody)
 	const id = authUser.id
 
 	try {
@@ -139,6 +151,10 @@ export default eventHandler(async (event) => {
 					}),
 					...(typeof avatar_base64 !== 'undefined' && { avatar_base64 }),
 					...(typeof push_notifications_enabled !== 'undefined' && { push_notifications_enabled }),
+					...(typeof gender !== 'undefined' && { gender }),
+					...(typeof birthday !== 'undefined' && birthday !== null && {
+						birthday: new Date(birthday),
+					}),
 					...(typeof allergen_ids !== 'undefined' && {
 						allergens: { set: allergen_ids.map((allergenId) => ({ id: allergenId })) },
 					}),

@@ -666,9 +666,15 @@ async function saveProfile() {
 			},
 		})
 
+		// Debug: verify the backend is returning the correct updated values.
+		console.log('[saveProfile] data.user from API:', data.user)
+
+		// Single authoritative assignment — data.user now includes gender and birthday
+		// because index.put.ts was updated to persist and return them.
 		user.value = data.user
+
 		// Keep the auth store in sync so HomePage and any other store consumer
-		// (e.g. CompleteProfileModal) see the updated name and avatar immediately.
+		// see the updated name and avatar immediately.
 		if (authStore.user) {
 			authStore.user = {
 				...authStore.user,
@@ -678,13 +684,7 @@ async function saveProfile() {
 				avatar_base64: data.user.avatar_base64,
 			}
 		}
-		// Belt-and-suspenders: patch the local user ref with form values so
-		// gender and birthday update in view mode without waiting for a refetch.
-		user.value = {
-			...user.value,
-			gender:   form.gender   || data.user.gender,
-			birthday: data.user.birthday,
-		}
+
 		isEditing.value = false
 		showSuccessToast.value = true
 	} catch (err) {

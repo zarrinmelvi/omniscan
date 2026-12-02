@@ -64,6 +64,12 @@ export default defineEventHandler(async (event) => {
 	})
 
 	const consumerHandle = user.username ? `@${user.username}` : user.name
+
+	// Mask the email for display: first char + *** + last char before @, full domain.
+	const [local, domain] = user.email.split('@')
+	const maskedEmail = local.length <= 2
+		? `${local[0]}***@${domain}`
+		: `${local[0]}***${local[local.length - 1]}@${domain}`
 	await logAuditEvent({
 		event_type: 'UPDATE',
 		entity: 'User',
@@ -81,6 +87,6 @@ export default defineEventHandler(async (event) => {
 
 	return {
 		success: true,
-		message: `Password reset email sent to ${user.email}.`,
+		message: `Password reset email sent to ${maskedEmail}.`,
 	}
 })

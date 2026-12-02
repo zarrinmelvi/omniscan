@@ -26,6 +26,15 @@ export default defineEventHandler(async (event) => {
 	if (!newEmail) {
 		throw createError({ statusCode: 400, statusMessage: 'New email address is required.' })
 	}
+
+	// Length guards — prevents absurdly long strings from reaching the DB.
+	if (newEmail.length > 50) {
+		throw createError({ statusCode: 400, statusMessage: 'Email is too long (max 50 characters).' })
+	}
+	const localPart = newEmail.split('@')[0] ?? ''
+	if (localPart.length > 30) {
+		throw createError({ statusCode: 400, statusMessage: 'Email is too long (local part before @ must be 30 characters or fewer).' })
+	}
 	if (!verificationToken) {
 		throw createError({ statusCode: 400, statusMessage: 'Verification token is required.' })
 	}

@@ -25,7 +25,7 @@
 						<div class="form-group">
 							<label class="input-label">Email Address</label>
 							<div class="custom-input-wrapper">
-								<input v-model="email" type="email" placeholder="your@email.com" required class="custom-input" />
+								<input v-model="email" type="email" placeholder="your@email.com" required maxlength="50" class="custom-input" />
 							</div>
 						</div>
 

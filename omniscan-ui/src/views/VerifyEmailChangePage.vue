@@ -41,6 +41,7 @@
 						v-model="newEmail"
 						type="email"
 						inputmode="email"
+						maxlength="50"
 						placeholder="you@example.com"
 						class="vec-input"
 						:class="{ 'vec-input--error': !!formError }"

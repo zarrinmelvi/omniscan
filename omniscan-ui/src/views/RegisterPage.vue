@@ -136,7 +136,7 @@
 										v-model="email"
 										type="text"
 										placeholder="your@email.com"
-										maxlength="31"
+										maxlength="50"
 										class="custom-input"
 										:class="{ 'input-error': fieldErrors.email }"
 										:disabled="isGooglePending"

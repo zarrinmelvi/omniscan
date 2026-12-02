@@ -74,6 +74,7 @@
 									v-model="resendEmail"
 									type="email"
 									placeholder="your@email.com"
+									maxlength="50"
 									class="custom-input" />
 							</div>
 						</div>

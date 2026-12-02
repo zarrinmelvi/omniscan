@@ -77,6 +77,7 @@
 							v-model="newEmailInput"
 							type="email"
 							inputmode="email"
+							maxlength="50"
 							placeholder="New email address"
 							class="ce-input"
 							:class="{ 'ce-input--error': !!updateError }"

@@ -152,13 +152,30 @@ export default defineEventHandler(async (event) => {
 			},
 		}).catch(() => [])
 
+		// Resolve admin names for the triggered_by field — batch lookup to avoid N+1.
+		const adminIds = [...new Set(
+			auditEventsRaw
+				.map((e) => e.triggered_by_admin_id)
+				.filter((id): id is number => id != null),
+		)]
+		const adminMap = new Map<number, string>()
+		if (adminIds.length > 0) {
+			const admins = await prisma.admin.findMany({
+				where: { id: { in: adminIds } },
+				select: { id: true, full_name: true, username: true },
+			}).catch(() => [])
+			for (const a of admins) {
+				adminMap.set(a.id, a.full_name || a.username)
+			}
+		}
+
 		const auditEvents = auditEventsRaw.map((e) => ({
 			id: e.id,
 			event_type: e.event_type,
 			entity: e.entity,
 			entity_id: e.entity_id,
 			triggered_by: e.triggered_by_admin_id != null
-				? `Admin #${e.triggered_by_admin_id}`
+				? (adminMap.get(e.triggered_by_admin_id) ?? `Admin #${e.triggered_by_admin_id}`)
 				: e.triggered_by_user_id != null
 					? `User #${e.triggered_by_user_id}`
 					: 'System',

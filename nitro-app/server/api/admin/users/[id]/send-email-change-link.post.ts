@@ -55,6 +55,12 @@ export default defineEventHandler(async (event) => {
 		})
 	}
 
+	// Mask the email for display: first char + *** + last char before @, full domain.
+	const [local, domain] = user.email.split('@')
+	const maskedEmail = local.length <= 2
+		? `${local[0]}***@${domain}`
+		: `${local[0]}***${local[local.length - 1]}@${domain}`
+
 	const consumerHandle = user.username ? `@${user.username}` : user.name
 	await logAuditEvent({
 		event_type: 'UPDATE',
@@ -73,6 +79,6 @@ export default defineEventHandler(async (event) => {
 
 	return {
 		success: true,
-		message: `Email-change verification link sent to ${user.email}. It expires in 30 minutes.`,
+		message: `Email-change verification link sent to ${maskedEmail}. It expires in 30 minutes.`,
 	}
 })

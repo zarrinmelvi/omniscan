@@ -1040,7 +1040,7 @@ export async function sendEmailChangeLink(
 		const { error } = await resend.emails.send({
 			from: EMAIL_FROM,
 			to: email,
-			subject: 'Verify your identity to change your OmniScan email',
+			subject: 'Verify your email change',
 			html: buildEmailChangeLinkHtml(name, verifyUrl),
 		})
 
@@ -1080,8 +1080,8 @@ function buildEmailChangeLinkHtml(name: string, verifyUrl: string): string {
             <td style="padding:36px 40px;text-align:center;">
               <p style="margin:0 0 8px;font-size:16px;color:#555555;">Hi ${name},</p>
               <p style="margin:0 0 28px;font-size:15px;color:#555555;line-height:1.6;">
-                Someone requested to change the email address on your OmniScan account.<br/>
-                Click the button below to verify that you own this address and proceed.
+                You have requested to change the email address on your OmniScan account.
+                Click the button below to verify your new address.
               </p>
               <a href="${verifyUrl}"
                  style="display:inline-block;padding:14px 36px;background:#008744;color:#ffffff;

@@ -678,6 +678,13 @@ async function saveProfile() {
 				avatar_base64: data.user.avatar_base64,
 			}
 		}
+		// Belt-and-suspenders: patch the local user ref with form values so
+		// gender and birthday update in view mode without waiting for a refetch.
+		user.value = {
+			...user.value,
+			gender:   form.gender   || data.user.gender,
+			birthday: data.user.birthday,
+		}
 		isEditing.value = false
 		showSuccessToast.value = true
 	} catch (err) {

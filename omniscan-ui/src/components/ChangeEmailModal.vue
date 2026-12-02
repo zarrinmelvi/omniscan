@@ -262,10 +262,12 @@ async function resendCode(): Promise<void> {
 	}
 }
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
 async function submitNewEmail(): Promise<void> {
 	const email = newEmailInput.value.trim()
 	if (!email || isUpdating.value) return
-	if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+	if (!EMAIL_RE.test(email)) {
 		updateError.value = 'Please enter a valid email address.'
 		return
 	}

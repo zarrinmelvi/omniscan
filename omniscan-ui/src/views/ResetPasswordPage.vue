@@ -14,7 +14,24 @@
 					<h1 class="auth-title">Set New Password</h1>
 					<p class="auth-subtitle">Please enter and confirm your new password.</p>
 
-					<div v-if="errorMessage" class="form-error">{{ errorMessage }}</div>
+					<div v-if="isTokenValid === null" class="auth-subtitle">Verifying link…</div>
+
+				<template v-else-if="isTokenValid === false">
+					<div class="rp-expired-icon">
+						<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+						</svg>
+					</div>
+					<p class="auth-subtitle" style="color:#dc2626;font-weight:600;">{{ errorMessage || 'This link has expired or is invalid.' }}</p>
+					<p class="auth-subtitle">Password reset links expire after 30 minutes. Please request a new one.</p>
+					<ion-button expand="block" fill="outline" class="submit-button" router-link="/forgot-password">
+						Request New Link
+					</ion-button>
+				</template>
+
+				<template v-else>
+
+				<div v-if="errorMessage" class="form-error">{{ errorMessage }}</div>
 
 					<form v-if="!isCompleted" @submit.prevent="handleResetPassword">
 						<div class="form-group">
@@ -89,6 +106,8 @@
 					<p v-else class="switch-auth">
 						<router-link to="/login" class="switch-link">Proceed to Sign In</router-link>
 					</p>
+
+				</template> <!-- end v-else (token valid) -->
 				</div>
 			</div>
 		</ion-content>
@@ -96,7 +115,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { IonPage, IonContent, IonButton, IonIcon, IonSpinner, toastController } from '@ionic/vue'
 import { eyeOutline, eyeOffOutline, checkmarkCircle, closeCircle } from 'ionicons/icons'
@@ -113,6 +132,7 @@ const showConfirmPassword = ref(false)
 const isSubmitting = ref(false)
 const isCompleted = ref(false)
 const errorMessage = ref<string | null>(null)
+const isTokenValid = ref<boolean | null>(null)   // null = checking, false = expired/invalid
 
 // Password Strictness Checks
 const passCriteria = computed(() => {
@@ -173,6 +193,24 @@ async function handleResetPassword() {
 		isSubmitting.value = false
 	}
 }
+
+onMounted(async () => {
+	if (!token) {
+		isTokenValid.value = false
+		errorMessage.value = 'No reset token found. Please use the link from your email.'
+		return
+	}
+	try {
+		await apiFetch(`/api/auth/validate-reset-token?token=${encodeURIComponent(token)}`, {
+			method: 'GET',
+			skipAuth: true,
+		})
+		isTokenValid.value = true
+	} catch (err) {
+		isTokenValid.value = false
+		errorMessage.value = err instanceof ApiError ? err.message : 'This link has expired or is invalid.'
+	}
+})
 </script>
 
 <style scoped>
@@ -204,6 +242,7 @@ async function handleResetPassword() {
 .switch-auth { text-align: center; margin-top: 24px; font-size: 0.85rem; color: #4b5563; }
 .switch-link { color: #05c450; font-weight: 600; text-decoration: none; margin-left: 2px; }
 .form-error { background: #fee2e2; color: #b91c1c; border-radius: 8px; padding: 8px 12px; margin-bottom: 16px; font-size: 0.85rem; }
+.rp-expired-icon { display: flex; justify-content: center; margin: 8px 0 16px; }
 .field-error { color: #b91c1c; font-size: 0.78rem; margin: 6px 0 0; }
 
 @media (min-width: 768px) {

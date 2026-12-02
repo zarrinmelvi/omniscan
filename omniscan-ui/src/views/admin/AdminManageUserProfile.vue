@@ -370,15 +370,15 @@
 		<span>Admin Actions</span>
 	</div>
 	<div class="cdm-actions-row">
-		<button class="cdm-action-btn" :disabled="!!actionLoading" @click="sendPasswordReset">
+		<button class="cdm-action-btn" :disabled="!!actionLoading || resetCooldown > 0" @click="sendPasswordReset">
 			<svg v-if="actionLoading === 'reset'" class="cdm-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
 			<svg v-else width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
-			{{ actionLoading === 'reset' ? 'Sending…' : 'Send Password Reset' }}
+			{{ actionLoading === 'reset' ? 'Sending…' : resetCooldown > 0 ? `Resend in ${resetCooldown}s` : 'Send Password Reset' }}
 		</button>
-		<button class="cdm-action-btn" :disabled="!!actionLoading" @click="sendVerification">
+		<button class="cdm-action-btn" :disabled="!!actionLoading || verifyCooldown > 0" @click="sendVerification">
 			<svg v-if="actionLoading === 'verify'" class="cdm-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
 			<svg v-else width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg>
-			{{ actionLoading === 'verify' ? 'Sending…' : 'Send Email Change Link' }}
+			{{ actionLoading === 'verify' ? 'Sending…' : verifyCooldown > 0 ? `Resend in ${verifyCooldown}s` : 'Send Email Change Link' }}
 		</button>
 	</div>
 	<transition name="cdm-toast-fade">
@@ -723,6 +723,10 @@ modal.value.error = err instanceof ApiError ? err.message : 'Failed to load cons
 
 function closeModal(): void {
 modal.value.open = false
+if (resetCooldownTimer)  { clearInterval(resetCooldownTimer);  resetCooldownTimer = undefined }
+if (verifyCooldownTimer) { clearInterval(verifyCooldownTimer); verifyCooldownTimer = undefined }
+resetCooldown.value  = 0
+verifyCooldown.value = 0
 }
 
 // ── Email reveal ──────────────────────────────────────────────────────────────
@@ -752,6 +756,30 @@ const actionToast = ref<{ visible: boolean; message: string; isError: boolean }>
 })
 let actionToastTimer: ReturnType<typeof setTimeout> | undefined
 
+// Per-button 60-second cooldown counters
+const resetCooldown  = ref(0)
+const verifyCooldown = ref(0)
+let resetCooldownTimer:  ReturnType<typeof setInterval> | undefined
+let verifyCooldownTimer: ReturnType<typeof setInterval> | undefined
+
+function startCooldown(type: 'reset' | 'verify'): void {
+	if (type === 'reset') {
+		resetCooldown.value = 60
+		if (resetCooldownTimer) clearInterval(resetCooldownTimer)
+		resetCooldownTimer = setInterval(() => {
+			if (resetCooldown.value > 0) resetCooldown.value--
+			else { clearInterval(resetCooldownTimer); resetCooldownTimer = undefined }
+		}, 1000)
+	} else {
+		verifyCooldown.value = 60
+		if (verifyCooldownTimer) clearInterval(verifyCooldownTimer)
+		verifyCooldownTimer = setInterval(() => {
+			if (verifyCooldown.value > 0) verifyCooldown.value--
+			else { clearInterval(verifyCooldownTimer); verifyCooldownTimer = undefined }
+		}, 1000)
+	}
+}
+
 function showActionToast(message: string, isError = false): void {
 	actionToast.value = { visible: true, message, isError }
 	if (actionToastTimer) clearTimeout(actionToastTimer)
@@ -760,7 +788,7 @@ function showActionToast(message: string, isError = false): void {
 
 async function sendPasswordReset(): Promise<void> {
 	const userId = modal.value.userId
-	if (!userId || actionLoading.value) return
+	if (!userId || actionLoading.value || resetCooldown.value > 0) return
 	actionLoading.value = 'reset'
 	try {
 		const res = await apiFetch<{ success: boolean; message: string }>(
@@ -768,6 +796,7 @@ async function sendPasswordReset(): Promise<void> {
 			{ method: 'POST', isAdmin: true },
 		)
 		showActionToast(res.message)
+		startCooldown('reset')
 	} catch (err) {
 		showActionToast(err instanceof ApiError ? err.message : 'Failed to send password reset email.', true)
 	} finally {
@@ -777,7 +806,7 @@ async function sendPasswordReset(): Promise<void> {
 
 async function sendVerification(): Promise<void> {
 	const userId = modal.value.userId
-	if (!userId || actionLoading.value) return
+	if (!userId || actionLoading.value || verifyCooldown.value > 0) return
 	actionLoading.value = 'verify'
 	try {
 		const res = await apiFetch<{ success: boolean; message: string }>(
@@ -785,6 +814,7 @@ async function sendVerification(): Promise<void> {
 			{ method: 'POST', isAdmin: true },
 		)
 		showActionToast(res.message)
+		startCooldown('verify')
 	} catch (err) {
 		showActionToast(err instanceof ApiError ? err.message : 'Failed to send email-change link.', true)
 	} finally {

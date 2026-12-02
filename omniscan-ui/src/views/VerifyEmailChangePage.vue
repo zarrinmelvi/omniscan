@@ -118,11 +118,15 @@ onMounted(async () => {
 	}
 })
 
+// Broad email format regex — matches any valid-looking email regardless of domain.
+// Same pattern used on the registration page, without the domain allowlist.
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
 async function submit(): Promise<void> {
 	const email = newEmail.value.trim()
 	if (!email || isSaving.value) return
 
-	if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+	if (!EMAIL_RE.test(email)) {
 		formError.value = 'Please enter a valid email address.'
 		return
 	}

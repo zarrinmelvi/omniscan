@@ -63,39 +63,52 @@ export default defineEventHandler(async (event) => {
         const lastName = profile.family_name?.trim() || profile.name?.split(' ').slice(1).join(' ') || ''
 
         // Parse the OAuth state up front so the intent is known before the
-        // user lookup — a brand-new user who clicked "Sign up with Google"
-        // must land on /register, not be bounced back to /login.
+        // user lookup. The four intent × existence scenarios must be decided
+        // here, in this order:
+        //   LOGIN   + exists    → log in, redirect home
+        //   LOGIN   + missing   → /login?oauth_error=account_not_found
+        //   REGISTER+ exists    → /login?oauth_error=account_exists
+        //   REGISTER+ missing   → /register?oauth_pending=<30-min JWT>
         const { mobile: stateMobile, intent } = parseGoogleState(query.state)
 
         // 3. Find existing user
         let user = await prisma.user.findUnique({ where: { email } })
 
         if (!user) {
-            // New user: hand the frontend a short-lived pending registration
-            // token (same shape as /api/auth/google/verify) so the Register
-            // page can pre-fill the Google profile and complete sign-up.
-            const pendingToken = jwt.sign(
-                {
-                    type: 'google_pending',
-                    email,
-                    firstName,
-                    lastName,
-                    googleId: profile.id,
-                    picture: profile.picture ?? null,
-                },
-                JWT_SECRET!,
-                { expiresIn: '30m' }
-            )
+            if (intent === 'register') {
+                // Scenario 4: REGISTER + no user — hand the frontend a
+                // short-lived pending registration token (same shape as
+                // /api/auth/google/verify) so the Register page can
+                // pre-fill the Google profile and complete sign-up.
+                const pendingToken = jwt.sign(
+                    {
+                        type: 'google_pending',
+                        email,
+                        firstName,
+                        lastName,
+                        googleId: profile.id,
+                        picture: profile.picture ?? null,
+                    },
+                    JWT_SECRET!,
+                    { expiresIn: '30m' }
+                )
 
-            return sendRedirect(event, `${OAUTH_FRONTEND_REGISTER}?oauth_pending=${encodeURIComponent(pendingToken)}`)
+                return sendRedirect(event, `${OAUTH_FRONTEND_REGISTER}?oauth_pending=${encodeURIComponent(pendingToken)}`)
+            }
+
+            // Scenario 2: LOGIN + no user — back to the login page with a
+            // clear error. No auto-redirect to /register; the user must
+            // consciously click "sign up".
+            return sendRedirect(event, `${OAUTH_FRONTEND_FAILURE}?oauth_error=account_not_found`)
         }
 
-        // Sign-up attempt for an email that already has an account: no session, no updates
         if (intent === 'register') {
-            return sendRedirect(event, `${OAUTH_FRONTEND_REGISTER}?oauth_error=account_exists`)
+            // Scenario 3: REGISTER + user already exists — force them through
+            // the Login flow. No session issued, no account updates.
+            return sendRedirect(event, `${OAUTH_FRONTEND_FAILURE}?oauth_error=account_exists`)
         }
 
-        // Existing user - proceed with login
+        // Scenario 1: LOGIN + existing user — proceed with login
         // Link the Google identity if this account was previously password-only
         if (!user.oauth_provider) {
             await prisma.user.update({

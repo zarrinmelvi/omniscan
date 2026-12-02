@@ -61,7 +61,11 @@
 					</div>
 
 					<div v-if="googleNoAccount" class="banner-warning">
-						No account found for that Google address. Please <router-link to="/register" class="switch-link">sign up</router-link> first.
+						Account does not exist. Please <router-link to="/register" class="switch-link">sign up</router-link> first.
+					</div>
+
+					<div v-if="googleAccountExists" class="banner-warning">
+						Account already exists. Please sign in with your password or the Google button above.
 					</div>
 
 					<div v-if="resendSuccess" class="form-success">
@@ -134,7 +138,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { IonPage, IonContent, IonButton, IonIcon, IonSpinner, toastController } from '@ionic/vue'
 import { chevronBackOutline, eyeOutline, eyeOffOutline } from 'ionicons/icons'
@@ -149,16 +153,19 @@ const router = useRouter()
 
 const googleCancelled = computed(() => route.query.google_cancelled === '1')
 const googleNoAccount = computed(() => route.query.oauth_error === 'account_not_found')
+const googleAccountExists = computed(() => route.query.oauth_error === 'account_exists')
 const isGoogleSubmitting = ref(false)
 
-// Decode (NOT verify) the pending-registration JWT the backend sends for
-// new Google users, so the Register page can pre-fill their profile.
-function decodeJwtPayload<T = Record<string, unknown>>(token: string): T {
-	const part = token.split('.')[1]
-	if (!part) throw new Error('Malformed token')
-	const normalized = part.replace(/-/g, '+').replace(/_/g, '/')
-	return JSON.parse(atob(normalized))
-}
+onMounted(() => {
+	// Scenario 2 / Scenario 3 landing errors from the OAuth callback —
+	// show a red toast and stay on the login page (banners below persist).
+	const oauthError = route.query.oauth_error
+	if (oauthError === 'account_not_found') {
+		void showToast('Account does not exist. Please sign up first.', 'danger')
+	} else if (oauthError === 'account_exists') {
+		void showToast('Account already exists. Please sign in.', 'danger')
+	}
+})
 
 async function showToast(message: string, color: 'success' | 'danger' | 'warning' = 'danger') {
 	const toast = await toastController.create({
@@ -212,7 +219,10 @@ async function handleGoogleSignIn(): Promise<void> {
 				pendingToken?: string
 			}>('/api/auth/google/verify', {
 				method: 'POST',
-				body: { idToken },
+				// intent=login: if this Google address has no account the
+				// server returns 404 "Account does not exist. Please sign up
+				// first." — the catch block below shows it as a red toast.
+				body: { idToken, intent: 'login' },
 				skipAuth: true,
 			})
 			console.log('[GoogleSignIn] STEP 5: verify response:', JSON.stringify({
@@ -221,33 +231,7 @@ async function handleGoogleSignIn(): Promise<void> {
 				hasPendingToken: !!verifyResponse.pendingToken,
 			}))
 
-			if (verifyResponse.requiresRegistration && verifyResponse.pendingToken) {
-				console.log('[GoogleSignIn] STEP 6a: no account found — handing off to /register')
-				// New user: hand the pending registration token to the Register
-				// page so the Google profile pre-fills the form and they can
-				// actually create the account (previously this looped: toast +
-				// stay on /login).
-				const payload = decodeJwtPayload<any>(verifyResponse.pendingToken)
-				if (payload.type !== 'google_pending' || !payload.email) {
-					throw new Error('Unexpected pending registration token.')
-				}
-				const suggestedUsername =
-					String(payload.email)
-						.split('@')[0]
-						.replace(/[^a-zA-Z0-9_]/g, '')
-						.slice(0, 15) || 'user'
-
-				authStore.setPendingGoogleData({
-					email: payload.email,
-					firstName: payload.firstName,
-					lastName: payload.lastName,
-					googleId: payload.googleId,
-					username: suggestedUsername,
-					pendingToken: verifyResponse.pendingToken,
-				})
-
-				router.replace('/register')
-			} else if (verifyResponse.token) {
+			if (verifyResponse.token) {
 				// Pass skipCheck=true so checkAuth() is NOT called here on native.
 				// checkAuth fires a network request that can fail before the native
 				// HTTP layer is ready, which wipes the token from localStorage.
@@ -274,7 +258,7 @@ async function handleGoogleSignIn(): Promise<void> {
 			isGoogleSubmitting.value = false
 		}
 	} else {
-		window.location.href = `${API_BASE_URL}/api/auth/google`
+		window.location.href = `${API_BASE_URL}/api/auth/google?state=login`
 	}
 }
 

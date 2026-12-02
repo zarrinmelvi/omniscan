@@ -51,7 +51,16 @@ export default defineEventHandler(async (event) => {
 		let user = await prisma.user.findUnique({ where: { email } })
 
 		if (!user) {
-			// New user - create temporary token for registration
+			if (intent !== 'register') {
+				// LOGIN + no user: same scenario 2 as the web callback —
+				// a clear error, no pending registration token.
+				throw createError({
+					statusCode: 404,
+					statusMessage: 'Account does not exist. Please sign up first.',
+				})
+			}
+
+			// REGISTER + no user - create temporary token for registration
 			const tempToken = jwt.sign(
 				{
 					type: 'google_pending',

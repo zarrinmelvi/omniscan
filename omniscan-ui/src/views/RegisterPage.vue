@@ -469,7 +469,7 @@ async function handleGoogleSignIn(): Promise<void> {
 function handleGoogleAccountExists(): void {
 	authStore.clearPendingGoogleData()
 	isGooglePending.value = false
-	void showToast('Account already exist', 'danger')
+	void showToast('Account already exists. Please sign in.', 'danger')
 }
 
 watch(

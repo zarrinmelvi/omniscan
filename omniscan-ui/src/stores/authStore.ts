@@ -129,6 +129,12 @@ export const useAuthStore = defineStore('auth', {
 			// skipCheck=true: skip checkAuth on native — the fetch can fail
 			// and wipe the token before the user reaches step 2 of registration.
 			await this.loginWithOAuthToken(response.token, true)
+
+			// Immediately populate authStore.user from the registration response so
+			// ProfilePage and other consumers see the name/email without waiting for
+			// the next checkAuth() call. The router guard will refresh it on navigation.
+			this.user = response.user
+
 			this.clearPendingGoogleData()
 			return response
 		},

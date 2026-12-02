@@ -908,7 +908,8 @@ async function completeGoogleRegistration(): Promise<void> {
 			gender.value,
 			birthday.value
 		)
-
+		// authStore.user is now populated by createGoogleAccount() — no extra
+		// checkAuth() call needed here. Step 2 allergen page can render immediately.
 		step.value = 2
 		fetchAllergenCatalog()
 		router.replace({ path: '/register', query: { step: '2' } })
@@ -1062,6 +1063,16 @@ async function completeSetup(): Promise<void> {
 				custom_preferences: customPrefTags,
 			},
 		})
+
+		// Refresh authStore.user so ProfilePage immediately shows the correct
+		// name, email, and preferences without waiting for onIonViewWillEnter.
+		// Use try/catch so a slow network doesn't block navigation.
+		try {
+			await authStore.checkAuth()
+		} catch {
+			// Non-fatal — ProfilePage will fetch on mount if the store is still empty.
+		}
+
 		// On native use replace to stay within the WebView.
 		const { Capacitor } = await import('@capacitor/core')
 		if (Capacitor.isNativePlatform()) {

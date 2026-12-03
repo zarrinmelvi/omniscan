@@ -326,6 +326,7 @@ import AppHeader from '@/components/AppHeader.vue'
 import ChangeEmailModal from '@/components/ChangeEmailModal.vue'
 import ChangePasswordModal from '@/components/ChangePasswordModal.vue'
 import { apiFetch, ApiError } from '@/utils/api'
+import { useDarkMode } from '@/composables/useDarkMode'
 import { faqs } from '@/data/faqContent'
 import { termsIntro, termsSections, termsFooterLines } from '@/data/termsContent'
 import {

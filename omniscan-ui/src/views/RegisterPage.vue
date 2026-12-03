@@ -834,9 +834,9 @@ async function handleRegister(): Promise<void> {
 		return
 	}
 
-	if (!isGooglePending.value && email.value.length > 31) {
+	if (!isGooglePending.value && email.value.length > 50) {
 		fieldErrors.email = true
-		errorMessage.value = 'Email must be 31 characters or less.'
+		errorMessage.value = 'Email must be 50 characters or less.'
 		void revealError()
 		return
 	}

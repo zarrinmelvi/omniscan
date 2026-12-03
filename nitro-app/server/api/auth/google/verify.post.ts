@@ -47,8 +47,15 @@ export default defineEventHandler(async (event) => {
 		const lastName = payload.family_name || payload.name?.split(' ').slice(1).join(' ') || ''
 		const googleId = payload.sub
 
-		// Check if user exists
-		let user = await prisma.user.findUnique({ where: { email } })
+		// Look up by Google Provider ID first so a user who changed their
+		// OmniScan email is still found even though the JWT carries the old
+		// Gmail address.  Fall back to email for accounts that were created
+		// before the oauth_provider_id was stored (password accounts later
+		// linked to Google via the web flow, and fresh Google sign-ups whose
+		// ID is not yet stored).
+		let user = await prisma.user.findFirst({
+			where: { oauth_provider: 'google', oauth_provider_id: googleId, deleted_at: null },
+		}) ?? await prisma.user.findUnique({ where: { email } })
 
 		if (!user) {
 			if (intent !== 'register') {

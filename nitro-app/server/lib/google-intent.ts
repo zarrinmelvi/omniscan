@@ -1,6 +1,6 @@
 // Parses the OAuth `state` value forwarded through the Google redirect flow.
 // Accepted values: '', 'mobile', 'register', 'mobile:register'.
-export const ACCOUNT_EXISTS_MESSAGE = 'Account already exist'
+export const ACCOUNT_EXISTS_MESSAGE = 'Account already exists. Please sign in.'
 
 export type GoogleIntent = 'register' | 'login'
 

@@ -89,7 +89,7 @@ describe('parseGoogleState', () => {
 describe('google/verify.post', () => {
 	it('register intent + existing user -> 409, no updates, no token', async () => {
 		h.state.body = { idToken: 'tok', intent: 'register' }
-		await expect(verifyHandler({} as any)).rejects.toMatchObject({ statusCode: 409, statusMessage: 'Account already exist' })
+		await expect(verifyHandler({} as any)).rejects.toMatchObject({ statusCode: 409, statusMessage: 'Account already exists. Please sign in.' })
 		expect(anyWrites()).toBe(0)
 	})
 
@@ -116,7 +116,7 @@ describe('google/register.post', () => {
 			'test-secret',
 		)
 		h.state.body = { pending_token, username: 'newname', gender: 'Male', birthday: '1990-01-01' }
-		await expect(registerHandler({} as any)).rejects.toMatchObject({ statusCode: 409, statusMessage: 'Account already exist' })
+		await expect(registerHandler({} as any)).rejects.toMatchObject({ statusCode: 409, statusMessage: 'Account already exists. Please sign in.' })
 		expect(anyWrites()).toBe(0)
 	})
 })

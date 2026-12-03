@@ -71,8 +71,14 @@ export default defineEventHandler(async (event) => {
         //   REGISTER+ missing   → /register?oauth_pending=<30-min JWT>
         const { mobile: stateMobile, intent } = parseGoogleState(query.state)
 
-        // 3. Find existing user
-        let user = await prisma.user.findUnique({ where: { email } })
+        // 3. Find existing user.
+        // Look up by Google Provider ID first so a user who changed their
+        // OmniScan email is still found even though Google still reports the
+        // original Gmail address.  Fall back to email for accounts linked
+        // before oauth_provider_id was reliably stored.
+        let user = await prisma.user.findFirst({
+            where: { oauth_provider: 'google', oauth_provider_id: profile.id, deleted_at: null },
+        }) ?? await prisma.user.findUnique({ where: { email } })
 
         if (!user) {
             if (intent === 'register') {

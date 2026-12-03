@@ -6,7 +6,7 @@ import { createVerificationToken } from '../../lib/verification-token'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const SALT_ROUNDS = 10
-const EMAIL_MAX_LENGTH = 31
+const EMAIL_MAX_LENGTH = 50
 
 export default defineEventHandler(async (event) => {
 	const body = await readBody(event).catch(() => null)

@@ -1,4 +1,4 @@
-// Email max length (31) on sign up: UI source check + server rejection tests.
+// Email max length (50) on sign up: UI source check + server rejection tests.
 
 import { describe, it, expect, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
@@ -29,7 +29,8 @@ vi.mock('h3', async (orig) => {
 
 import registerHandler from '../api/auth/register.post'
 
-const MSG = 'Email must be 31 characters or less.'
+const MAX = 50
+const MSG = `Email must be ${MAX} characters or less.`
 const emailOfLength = (n: number) => 'a'.repeat(n - '@gmail.com'.length) + '@gmail.com'
 const bodyWith = (email: string) => ({
 	first_name: 'A', last_name: 'B', username: 'abcd', email,
@@ -37,21 +38,26 @@ const bodyWith = (email: string) => ({
 })
 
 describe('email max length on register', () => {
-	it('accepts a 31-character email', async () => {
-		h.state.body = bodyWith(emailOfLength(31))
+	it('accepts a 32-character email (previously rejected at 31)', async () => {
+		h.state.body = bodyWith(emailOfLength(32))
 		await expect(registerHandler({} as any)).resolves.toMatchObject({ requiresVerification: true })
 	})
 
-	it('rejects a 32-character email with 400', async () => {
-		h.state.body = bodyWith(emailOfLength(32))
+	it(`accepts a ${MAX}-character email (the new limit)`, async () => {
+		h.state.body = bodyWith(emailOfLength(MAX))
+		await expect(registerHandler({} as any)).resolves.toMatchObject({ requiresVerification: true })
+	})
+
+	it(`rejects a ${MAX + 1}-character email with 400`, async () => {
+		h.state.body = bodyWith(emailOfLength(MAX + 1))
 		await expect(registerHandler({} as any)).rejects.toMatchObject({ statusCode: 400, statusMessage: MSG })
 	})
 
-	it('property: length > 31 rejected, <= 31 accepted', async () => {
+	it(`property: length > ${MAX} rejected, <= ${MAX} accepted`, async () => {
 		await fc.assert(
 			fc.asyncProperty(fc.integer({ min: 11, max: 80 }), async (n) => {
 				h.state.body = bodyWith(emailOfLength(n))
-				if (n > 31) {
+				if (n > MAX) {
 					await expect(registerHandler({} as any)).rejects.toMatchObject({ statusCode: 400, statusMessage: MSG })
 				} else {
 					await expect(registerHandler({} as any)).resolves.toBeDefined()
@@ -63,12 +69,12 @@ describe('email max length on register', () => {
 })
 
 describe('RegisterPage email input', () => {
-	it('has maxlength="31"', () => {
+	it('has maxlength="50"', () => {
 		const src = readFileSync(resolve(__dirname, '../../../omniscan-ui/src/views/RegisterPage.vue'), 'utf-8')
 		const i = src.indexOf('v-model="email"')
 		expect(i).toBeGreaterThan(-1)
 		const tag = src.slice(src.lastIndexOf('<input', i), src.indexOf('/>', i))
-		expect(tag).toContain('maxlength="31"')
+		expect(tag).toContain('maxlength="50"')
 	})
 
 	it('LoginPage email input has no maxlength', () => {

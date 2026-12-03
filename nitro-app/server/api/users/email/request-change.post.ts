@@ -87,8 +87,8 @@ export default defineEventHandler(async (event) => {
 		where: { email: newEmail },
 		select: { id: true },
 	})
-	if (taken) {
-		throw createError({ statusCode: 409, statusMessage: 'That email address is already in use.' })
+	if (taken && taken.id !== user.id) {
+		throw createError({ statusCode: 409, statusMessage: 'This email is already in use by another account.' })
 	}
 
 	// 60-second resend cooldown.

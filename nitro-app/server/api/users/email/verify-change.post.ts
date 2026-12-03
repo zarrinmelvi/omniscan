@@ -86,22 +86,42 @@ export default defineEventHandler(async (event) => {
 		})
 		throw createError({
 			statusCode: 409,
-			statusMessage: 'That email address was just taken. Please try a different one.',
+			statusMessage: 'This email is already in use by another account.',
 		})
 	}
 
 	// ── THE ONLY PLACE user.email IS WRITTEN ──────────────────────────────────
 	const updatedEmail = user.pending_email
-	await prisma.user.update({
-		where: { id: user.id },
-		data: {
-			email:                        updatedEmail,
-			email_verified:               true,
-			pending_email:                null,
-			email_change_code_hash:       null,
-			email_change_code_expires_at: null,
-		},
-	})
+	try {
+		await prisma.user.update({
+			where: { id: user.id },
+			data: {
+				email:                        updatedEmail,
+				email_verified:               true,
+				pending_email:                null,
+				email_change_code_hash:       null,
+				email_change_code_expires_at: null,
+			},
+		})
+	} catch (err: any) {
+		// P2002: lost the race — another account took the address between the
+		// check above and the write. Clean up and return a user-friendly error.
+		if (err?.code === 'P2002') {
+			await prisma.user.update({
+				where: { id: user.id },
+				data: {
+					pending_email:                null,
+					email_change_code_hash:       null,
+					email_change_code_expires_at: null,
+				},
+			}).catch(() => {})
+			throw createError({
+				statusCode: 409,
+				statusMessage: 'This email is already in use by another account.',
+			})
+		}
+		throw err
+	}
 
 	return { success: true, email: updatedEmail }
 })

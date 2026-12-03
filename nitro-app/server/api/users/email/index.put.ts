@@ -68,17 +68,27 @@ export default defineEventHandler(async (event) => {
 
 	// Make sure the new email is not already taken.
 	const existing = await prisma.user.findUnique({ where: { email: newEmail } })
-	if (existing) {
-		throw createError({ statusCode: 409, statusMessage: 'That email address is already in use.' })
+	if (existing && existing.id !== payload.userId) {
+		throw createError({ statusCode: 409, statusMessage: 'This email is already in use by another account.' })
 	}
 
-	await prisma.user.update({
-		where: { id: payload.userId },
-		data: {
-			email:          newEmail,
-			email_verified: true,
-		},
-	})
+	try {
+		await prisma.user.update({
+			where: { id: payload.userId },
+			data: {
+				email:          newEmail,
+				email_verified: true,
+			},
+		})
+	} catch (err: any) {
+		if (err?.code === 'P2002') {
+			throw createError({
+				statusCode: 409,
+				statusMessage: 'This email is already in use by another account.',
+			})
+		}
+		throw err
+	}
 
 	return { success: true, email: newEmail }
 })

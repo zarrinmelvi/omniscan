@@ -41,6 +41,33 @@
 						</div>
 						<ion-icon :icon="chevronForwardOutline" class="chevron" />
 					</button>
+
+					<!-- Disconnect Google — only shown when the account is linked to Google -->
+					<template v-if="isGoogleLinked">
+						<button
+							type="button"
+							class="settings-row settings-row--button"
+							:class="{ 'settings-row--disabled': !hasPassword }"
+							:disabled="!hasPassword"
+							@click="hasPassword ? showDisconnectConfirm = true : undefined"
+						>
+							<div class="icon-wrapper icon-red">
+								<!-- Google G monogram -->
+								<svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+									<path fill="#ea4335" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+									<path fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+									<path fill="#fbbc05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+									<path fill="#4285f4" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+								</svg>
+							</div>
+							<div class="row-text">
+								<p class="row-title row-title--danger">Disconnect Google</p>
+								<p class="row-subtitle">
+									{{ hasPassword ? 'Remove Google sign-in from this account' : 'Set a password before disconnecting Google' }}
+								</p>
+							</div>
+						</button>
+					</template>
 				</div>
 
 				<!-- Permissions -->
@@ -241,6 +268,32 @@
 			@close="showChangePassword = false"
 			@done="onPasswordSaved"
 		/>
+
+		<!-- ── Disconnect Google confirmation ──────────────────── -->
+		<Teleport to="body">
+			<div v-if="showDisconnectConfirm" class="dg-overlay" @click.self="showDisconnectConfirm = false">
+				<div class="dg-modal" role="dialog" aria-modal="true" aria-labelledby="dg-title">
+					<div class="dg-icon">
+						<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+							<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+						</svg>
+					</div>
+					<h3 id="dg-title" class="dg-title">Disconnect Google?</h3>
+					<p class="dg-body">
+						You will only be able to sign in using your email address and password.
+						Your account data is not affected.
+					</p>
+					<div class="dg-actions">
+						<button class="dg-btn dg-btn--cancel" :disabled="isDisconnecting" @click="showDisconnectConfirm = false">Cancel</button>
+						<button class="dg-btn dg-btn--confirm" :disabled="isDisconnecting" @click="disconnectGoogle">
+							<span v-if="isDisconnecting" class="dg-spinner"></span>
+							<span v-else>Disconnect</span>
+						</button>
+					</div>
+					<p v-if="disconnectError" class="dg-error">{{ disconnectError }}</p>
+				</div>
+			</div>
+		</Teleport>
 	</ion-page>
 </template>
 
@@ -272,7 +325,7 @@ import { useAuthStore } from '@/stores/authStore'
 import AppHeader from '@/components/AppHeader.vue'
 import ChangeEmailModal from '@/components/ChangeEmailModal.vue'
 import ChangePasswordModal from '@/components/ChangePasswordModal.vue'
-import { useDarkMode } from '@/composables/useDarkMode'
+import { apiFetch, ApiError } from '@/utils/api'
 import { faqs } from '@/data/faqContent'
 import { termsIntro, termsSections, termsFooterLines } from '@/data/termsContent'
 import {
@@ -297,6 +350,29 @@ const { isDark: isDarkSingleton, set: setDarkMode } = useDarkMode()
 // ── Account section ───────────────────────────────────────────────────────────
 const showChangeEmail    = ref(false)
 const showChangePassword = ref(false)
+
+// Google disconnect
+const isGoogleLinked       = computed(() => authStore.user?.oauth_provider === 'google')
+const showDisconnectConfirm = ref(false)
+const isDisconnecting       = ref(false)
+const disconnectError       = ref('')
+
+async function disconnectGoogle(): Promise<void> {
+	if (isDisconnecting.value) return
+	isDisconnecting.value = true
+	disconnectError.value = ''
+	try {
+		await apiFetch('/api/users/disconnect-google', { method: 'POST' })
+		if (authStore.user) {
+			authStore.user = { ...authStore.user, oauth_provider: null }
+		}
+		showDisconnectConfirm.value = false
+	} catch (err) {
+		disconnectError.value = err instanceof ApiError ? err.message : 'Failed to disconnect. Please try again.'
+	} finally {
+		isDisconnecting.value = false
+	}
+}
 
 const hasPassword = computed(() =>
 	// has_password is populated by /api/auth/me. Falls back to true so the
@@ -569,6 +645,131 @@ onMounted(async () => {
 .icon-blue-light {
 	background-color: #eff6ff;
 	color: #3b82f6;
+}
+
+.icon-red {
+	background-color: #fef2f2;
+	color: #dc2626;
+}
+
+.row-title--danger { color: #dc2626; }
+
+.settings-row--disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+/* ── Disconnect Google confirmation modal ── */
+.dg-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 1300;
+	background: rgba(15, 23, 42, 0.55);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+}
+
+.dg-modal {
+	background: #fff;
+	border-radius: 20px;
+	padding: 28px 24px 24px;
+	width: 100%;
+	max-width: 360px;
+	box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: 10px;
+}
+
+html.ion-palette-dark .dg-modal,
+body.dark .dg-modal { background: #1e293b; }
+
+.dg-icon {
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	background: #fef2f2;
+	border: 2px solid #fecaca;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-bottom: 2px;
+}
+
+.dg-title {
+	font-size: 1.1rem;
+	font-weight: 700;
+	color: #111827;
+	margin: 0;
+}
+html.ion-palette-dark .dg-title,
+body.dark .dg-title { color: #f1f5f9; }
+
+.dg-body {
+	font-size: 0.85rem;
+	color: #6b7280;
+	line-height: 1.6;
+	margin: 0;
+}
+html.ion-palette-dark .dg-body,
+body.dark .dg-body { color: #94a3b8; }
+
+.dg-actions {
+	display: flex;
+	gap: 10px;
+	width: 100%;
+	margin-top: 6px;
+}
+
+.dg-btn {
+	flex: 1;
+	padding: 12px;
+	border-radius: 12px;
+	font-size: 0.9rem;
+	font-weight: 600;
+	cursor: pointer;
+	border: none;
+	transition: background 0.15s, opacity 0.15s;
+}
+.dg-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.dg-btn--cancel {
+	background: #f1f5f9;
+	color: #374151;
+}
+.dg-btn--cancel:hover:not(:disabled) { background: #e2e8f0; }
+html.ion-palette-dark .dg-btn--cancel,
+body.dark .dg-btn--cancel { background: #334155; color: #e2e8f0; }
+
+.dg-btn--confirm {
+	background: #dc2626;
+	color: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+}
+.dg-btn--confirm:hover:not(:disabled) { background: #b91c1c; }
+
+.dg-error {
+	font-size: 0.8rem;
+	color: #dc2626;
+	margin: 0;
+}
+
+@keyframes dg-spin { to { transform: rotate(360deg); } }
+.dg-spinner {
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	border: 2px solid rgba(255,255,255,0.4);
+	border-top-color: #fff;
+	animation: dg-spin 0.7s linear infinite;
 }
 
 .row-icon {

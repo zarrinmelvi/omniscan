@@ -195,7 +195,7 @@ async function submitNewEmail(): Promise<void> {
 	if (!isValidChangeEmail(email)) {
 		requestError.value = (email.split('@')[0]?.length ?? 0) > EMAIL_LOCAL_MAX_LENGTH
 			? 'Email is too long (local part must be 30 characters or fewer).'
-			: 'Please enter a valid email address (e.g. name@up.edu.ph).'
+			: 'Please use a valid email provider (Gmail, Outlook, Hotmail, or Yahoo).'
 		return
 	}
 

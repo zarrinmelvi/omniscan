@@ -32,16 +32,11 @@ export function isAllowedEmailDomain(emailStr: string): boolean {
 }
 
 /**
- * Strict email format validation for email-change flows:
- * TLD regex + total length <= 50 + local part <= 30.
- * (No domain allowlist — corporate/university domains are allowed.)
+ * Email-change validation: strict format + domain allowlist.
+ * Now identical to registration — only gmail/outlook/hotmail/yahoo accepted.
  */
 export function isValidChangeEmail(emailStr: string): boolean {
-	if (!emailStr) return false
-	if (emailStr.length > EMAIL_MAX_LENGTH) return false
-	const localPart = emailStr.split('@')[0] ?? ''
-	if (localPart.length > EMAIL_LOCAL_MAX_LENGTH) return false
-	return STRICT_EMAIL_RE.test(emailStr)
+	return isValidRegistrationEmail(emailStr)
 }
 
 /**

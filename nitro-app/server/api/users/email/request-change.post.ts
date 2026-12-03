@@ -8,9 +8,6 @@ const CODE_EXPIRY_MS = 10 * 60 * 1000  // 10 minutes
 const COOLDOWN_MS    = 60  * 1000       // 60-second resend cooldown
 const SALT_ROUNDS    = 10
 
-// Strict TLD allowlist — same list the Registration page enforces. The
-// domain allowlist is deliberately NOT applied: email changes may target
-// corporate/university addresses (e.g. @up.edu.ph).
 const KNOWN_TLDS =
 	'com|org|net|edu|gov|mil|int|info|biz|name|pro|' +
 	'app|dev|io|ai|co|me|tv|cc|online|store|' +
@@ -19,6 +16,14 @@ const KNOWN_TLDS =
 	'es|it|nl|pl|se|no|fi|dk|be|ch|at|ru|tr|' +
 	'sa|ae|eg|il|ar|cl|pe|ve'
 const EMAIL_RE = new RegExp(`^[^\\s@]+@[^\\s@]+(\\.[^\\s@]+)*\\.(${KNOWN_TLDS})$`, 'i')
+
+// Domain allowlist — same as the registration page.
+const ALLOWED_DOMAINS = ['gmail.com', 'outlook.com', 'hotmail.com', 'yahoo.com']
+
+function isAllowedDomain(email: string): boolean {
+	const domain = email.split('@').pop()?.toLowerCase()
+	return !!domain && ALLOWED_DOMAINS.includes(domain)
+}
 
 function generateOtp(): string {
 	return String(Math.floor(100_000 + Math.random() * 900_000))
@@ -48,10 +53,9 @@ export default defineEventHandler(async (event) => {
 		throw createError({ statusCode: 400, statusMessage: 'New email address is required.' })
 	}
 
-	// Strict format check (TLD allowlist, no domain allowlist — corporate /
-	// university domains are valid change targets, e.g. @up.edu.ph).
-	if (!EMAIL_RE.test(newEmail)) {
-		throw createError({ statusCode: 400, statusMessage: 'Please enter a valid email address.' })
+	// Strict format check + domain allowlist (gmail/outlook/hotmail/yahoo only).
+	if (!EMAIL_RE.test(newEmail) || !isAllowedDomain(newEmail)) {
+		throw createError({ statusCode: 400, statusMessage: 'Please use a valid email provider (Gmail, Outlook, Hotmail, or Yahoo).' })
 	}
 
 	// Length guards.

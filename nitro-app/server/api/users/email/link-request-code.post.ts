@@ -9,9 +9,7 @@ const CODE_EXPIRY_MS  = 10 * 60 * 1000  // 10 minutes
 const COOLDOWN_MS     = 60  * 1000      // 60-second resend cooldown
 const SALT_ROUNDS     = 10
 
-// Same TLD allowlist the Registration page enforces. Domain allowlist is
-// deliberately NOT applied — email changes may target corporate/university
-// addresses (e.g. @up.edu.ph) as long as the format is valid.
+// Same TLD allowlist as the Registration page, plus the domain allowlist.
 const KNOWN_TLDS =
 	'com|org|net|edu|gov|mil|int|info|biz|name|pro|' +
 	'app|dev|io|ai|co|me|tv|cc|online|store|' +
@@ -20,6 +18,13 @@ const KNOWN_TLDS =
 	'es|it|nl|pl|se|no|fi|dk|be|ch|at|ru|tr|' +
 	'sa|ae|eg|il|ar|cl|pe|ve'
 const EMAIL_RE = new RegExp(`^[^\\s@]+@[^\\s@]+(\\.[^\\s@]+)*\\.(${KNOWN_TLDS})$`, 'i')
+
+const ALLOWED_DOMAINS = ['gmail.com', 'outlook.com', 'hotmail.com', 'yahoo.com']
+
+function isAllowedDomain(email: string): boolean {
+	const domain = email.split('@').pop()?.toLowerCase()
+	return !!domain && ALLOWED_DOMAINS.includes(domain)
+}
 
 function generateOtp(): string {
 	return String(Math.floor(100_000 + Math.random() * 900_000))
@@ -50,8 +55,8 @@ export default defineEventHandler(async (event) => {
 	if (!newEmail) {
 		throw createError({ statusCode: 400, statusMessage: 'New email address is required.' })
 	}
-	if (!EMAIL_RE.test(newEmail)) {
-		throw createError({ statusCode: 400, statusMessage: 'Please enter a valid email address.' })
+	if (!EMAIL_RE.test(newEmail) || !isAllowedDomain(newEmail)) {
+		throw createError({ statusCode: 400, statusMessage: 'Please use a valid email provider (Gmail, Outlook, Hotmail, or Yahoo).' })
 	}
 	if (newEmail.length > 50) {
 		throw createError({ statusCode: 400, statusMessage: 'Email is too long (max 50 characters).' })

@@ -33,7 +33,8 @@ export default defineEventHandler(async (event) => {
 		throw createError({ statusCode: 400, statusMessage: 'Invalid reset token format.' })
 	}
 
-	// Verify the password-fingerprint so a link that was already used is also flagged.
+	// Verify the password-fingerprint so a link that was already used is also flagged,
+	// and tell the frontend whether this is a first-time set (Google-only account).
 	const user = await prisma.user.findUnique({
 		where: { id: payload.userId },
 		select: { password: true },
@@ -50,5 +51,5 @@ export default defineEventHandler(async (event) => {
 		})
 	}
 
-	return { valid: true }
+	return { valid: true, first_time: !user.password }
 })

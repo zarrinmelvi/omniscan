@@ -12,8 +12,12 @@
 				<div class="auth-card">
 					<span class="brand-label">OmniScan</span>
 					<template v-if="isTokenValid !== false">
-						<h1 class="auth-title">Set New Password</h1>
-						<p class="auth-subtitle">Please enter and confirm your new password.</p>
+						<h1 class="auth-title">{{ isFirstTimeSetup ? 'Create a Password' : 'Set New Password' }}</h1>
+						<p class="auth-subtitle">
+							{{ isFirstTimeSetup
+								? 'You signed up with Google — choose a password you can also use to sign in with your email.'
+								: 'Please enter and confirm your new password.' }}
+						</p>
 					</template>
 
 					<div v-if="isTokenValid === null" class="auth-subtitle">Verifying link…</div>
@@ -106,7 +110,7 @@
 							class="submit-button"
 							:disabled="isSubmitting || !isPasswordValid || password !== confirmPassword">
 							<ion-spinner v-if="isSubmitting" name="crescent" class="btn-spinner" />
-							<span v-else>Update Password</span>
+							<span v-else>{{ isFirstTimeSetup ? 'Create Password' : 'Update Password' }}</span>
 						</ion-button>
 					</form>
 
@@ -132,6 +136,11 @@ const route = useRoute()
 const router = useRouter()
 
 const token = (route.query.token as string) || ''
+// First-time password setup (Google-only account). Seeded from the email
+// link's ?setup=1 so the heading doesn't flash "Set New Password" while the
+// token is being validated, then corrected from the server's authoritative
+// `first_time` value.
+const isFirstTimeSetup = ref(route.query.setup === '1')
 const password = ref('')
 const confirmPassword = ref('')
 const showPassword = ref(false)
@@ -187,7 +196,7 @@ async function handleResetPassword() {
 
 		isCompleted.value = true
 		const toast = await toastController.create({
-			message: 'Update successfully',
+			message: isFirstTimeSetup.value ? 'Password created successfully' : 'Update successfully',
 			duration: 2500,
 			color: 'success',
 			position: 'top',
@@ -208,11 +217,15 @@ onMounted(async () => {
 		return
 	}
 	try {
-		await apiFetch(`/api/auth/validate-reset-token?token=${encodeURIComponent(token)}`, {
-			method: 'GET',
-			skipAuth: true,
-		})
+		const res = await apiFetch<{ valid: boolean; first_time?: boolean }>(
+			`/api/auth/validate-reset-token?token=${encodeURIComponent(token)}`,
+			{
+				method: 'GET',
+				skipAuth: true,
+			},
+		)
 		isTokenValid.value = true
+		isFirstTimeSetup.value = !!res.first_time
 	} catch (err) {
 		isTokenValid.value = false
 		errorMessage.value = err instanceof ApiError ? err.message : 'This link has expired or is invalid.'

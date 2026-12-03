@@ -49,7 +49,9 @@ export default defineEventHandler(async (event) => {
 		{ expiresIn: '30m' },
 	)
 
-	const result = await sendPasswordResetEmail(user.email, user.name, resetToken)
+	// isFirstTime: Google-only accounts (password null) get the "Set your
+	// password" wording instead of "Reset".
+	const result = await sendPasswordResetEmail(user.email, user.name, resetToken, !user.password)
 	if (!result.success) {
 		throw createError({
 			statusCode: 500,

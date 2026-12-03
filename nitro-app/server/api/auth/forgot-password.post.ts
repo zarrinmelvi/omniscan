@@ -46,7 +46,7 @@ export default eventHandler(async (event) => {
 			{ expiresIn: '30m' }
 		)
 
-		const result = await sendPasswordResetEmail(user.email, user.name, resetToken)
+		const result = await sendPasswordResetEmail(user.email, user.name, resetToken, !user.password)
 		if (!result.success) {
 			throw createError({
 				statusCode: 500,
@@ -61,7 +61,9 @@ export default eventHandler(async (event) => {
 
 		return {
 			success: true,
-			message: 'A password reset link has been sent.',
+			message: !user.password
+				? 'A link to set your password has been sent.'
+				: 'A password reset link has been sent.',
 		}
 	} catch (err: any) {
 		if (err?.statusCode) throw err

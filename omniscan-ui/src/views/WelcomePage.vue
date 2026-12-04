@@ -23,7 +23,7 @@
 					<a
 						v-if="!isNative"
 						:href="APK_URL"
-						download="OmniScan.apk"
+						download="OmniScan-v2.apk"
 						target="_blank"
 						rel="noopener noreferrer"
 						class="download-app-link"
@@ -118,7 +118,7 @@
 							<p class="dl-notice-body">Your browser may warn you that this file <strong>"might be harmful."</strong> This is a standard automated warning for any app downloaded outside the Google Play Store. It is completely safe to click <strong>Download Anyway</strong>.</p>
 						</div>
 					</div>
-					<p class="dl-fallback">If the download doesn't start, <a :href="APK_URL" download="OmniScan.apk" class="dl-fallback-link">click here</a>.</p>
+					<p class="dl-fallback">If the download doesn't start, <a :href="APK_URL" download="OmniScan-v2.apk" class="dl-fallback-link">click here</a>.</p>
 					<ion-button class="pill dl-got-it" @click="showDownloadModal = false">Got it</ion-button>
 				</div>
 			</div>
@@ -140,7 +140,7 @@ function toggleTheme() {
 	toggle()
 }
 
-const APK_URL = '/downloads/OmniScan.apk'
+const APK_URL = '/downloads/OmniScan-v2.apk'
 const showDownloadModal = ref(false)
 const isNative = Capacitor.isNativePlatform()
 

@@ -21,6 +21,7 @@
 					<h1>Know your food.<br />Simplify your day.</h1>
 					<p>Scan food labels, understand your ingredients, and keep your pantry organized. One smarter routine, on your browser and in your pocket.</p>
 					<a
+						v-if="!isNative"
 						:href="APK_URL"
 						download="OmniScan.apk"
 						target="_blank"
@@ -32,7 +33,7 @@
 						<ion-icon :icon="downloadOutline" />
 						Download OmniScan App v2.2.2
 					</a>
-					<p class="android-only">
+					<p v-if="!isNative" class="android-only">
 						<ion-icon :icon="logoAndroid" />
 						Application is for Android only
 					</p>
@@ -131,6 +132,7 @@ import { IonPage, IonContent, IonButton, IonIcon } from '@ionic/vue'
 import { useRouter } from 'vue-router'
 import { moonOutline, sunnyOutline, downloadOutline, logoAndroid } from 'ionicons/icons'
 import { useDarkMode } from '@/composables/useDarkMode'
+import { Capacitor } from '@capacitor/core'
 
 const router = useRouter()
 const { isDark, toggle } = useDarkMode()
@@ -140,6 +142,7 @@ function toggleTheme() {
 
 const APK_URL = '/downloads/OmniScan.apk'
 const showDownloadModal = ref(false)
+const isNative = Capacitor.isNativePlatform()
 
 
 </script>

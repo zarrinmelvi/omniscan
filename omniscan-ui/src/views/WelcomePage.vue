@@ -27,11 +27,11 @@
 						target="_blank"
 						rel="noopener noreferrer"
 						class="download-app-link"
-						aria-label="Download OmniScan App v2.2.2 for Android"
+						aria-label="Download OmniScan App v2.6.7 for Android"
 						@click="showDownloadModal = true"
 					>
 						<ion-icon :icon="downloadOutline" />
-						Download OmniScan App v2.2.2
+						Download OmniScan App v2.6.7
 					</a>
 					<p v-if="!isNative" class="android-only">
 						<ion-icon :icon="logoAndroid" />
@@ -109,7 +109,7 @@
 					<div class="dl-icon-row">
 						<ion-icon :icon="downloadOutline" class="dl-icon" />
 					</div>
-					<h3 class="dl-title">Downloading OmniScan v2.2.2...</h3>
+					<h3 class="dl-title">Downloading OmniScan v2.6.7...</h3>
 					<p class="dl-sub">Your download will start automatically in a few seconds.</p>
 					<div class="dl-notice">
 						<span class="dl-notice-icon">⚠</span>

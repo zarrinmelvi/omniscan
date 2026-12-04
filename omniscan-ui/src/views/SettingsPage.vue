@@ -143,7 +143,7 @@
 				</div>
 
 				<div class="version-container">
-					<p class="version-text">OmniScan v2.2.2</p>
+					<p class="version-text">OmniScan v2.6.7</p>
 					<p class="version-text">© 2026 OmniScan. All rights reserved.</p>
 				</div>
 			</div>

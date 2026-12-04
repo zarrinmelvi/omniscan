@@ -490,7 +490,6 @@ onMounted(async () => {
 .settings-toolbar {
 	--background: #f8f9fa;
 	--border-width: 0;
-	padding-top: calc(8px + env(safe-area-inset-top));
 }
 
 .header-title {

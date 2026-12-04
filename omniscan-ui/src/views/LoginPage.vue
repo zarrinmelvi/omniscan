@@ -247,8 +247,15 @@ async function handleGoogleSignIn(): Promise<void> {
 			}
 		} catch (error: any) {
 			console.error('[GoogleSignIn] FAILED at some step:', error?.message, error)
-			const errMsg = error?.message || 'Google sign-in failed. Please try again.'
-			void showToast(errMsg, 'danger')
+			if (error?.message === 'google_disconnected') {
+				void showToast(
+					'You previously disconnected Google from this account. Please sign in with your email and password instead.',
+					'warning',
+				)
+			} else {
+				const errMsg = error?.message || 'Google sign-in failed. Please try again.'
+				void showToast(errMsg, 'danger')
+			}
 		} finally {
 			isGoogleSubmitting.value = false
 		}

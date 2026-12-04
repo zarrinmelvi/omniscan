@@ -63,6 +63,18 @@ export default defineEventHandler(async (event) => {
 
 		if (!user) {
 			if (intent !== 'register') {
+				// Check if an account exists with this email but has Google disconnected.
+				// This is distinct from "no account at all" and needs a different error.
+				const disconnectedUser = await prisma.user.findFirst({
+					where: { email, oauth_provider: null, deleted_at: null },
+					select: { id: true },
+				})
+				if (disconnectedUser) {
+					throw createError({
+						statusCode: 403,
+						statusMessage: 'google_disconnected',
+					})
+				}
 				// LOGIN + no user: same scenario 2 as the web callback —
 				// a clear error, no pending registration token.
 				throw createError({

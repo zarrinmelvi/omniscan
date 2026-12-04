@@ -76,7 +76,7 @@
 						<div class="form-group">
 							<label class="input-label">Username or email</label>
 							<div class="custom-input-wrapper">
-								<input v-model="email" type="text" placeholder="Username or email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required class="custom-input" :class="{ 'input-error': !!errorMessage }" />
+								<input v-model="email" type="text" placeholder="Email or username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required class="custom-input" :class="{ 'input-error': !!errorMessage }" />
 							</div>
 						</div>
 
@@ -158,13 +158,8 @@ const isGoogleSubmitting = ref(false)
 
 onMounted(() => {
 	// Scenario 2 / Scenario 3 landing errors from the OAuth callback —
-	// show a red toast and stay on the login page (banners below persist).
-	const oauthError = route.query.oauth_error
-	if (oauthError === 'account_not_found') {
-		void showToast('Account does not exist. Please sign up first.', 'danger')
-	} else if (oauthError === 'account_exists') {
-		void showToast('Account already exists. Please sign in.', 'danger')
-	}
+	// the yellow inline banner below handles the display; no toast needed.
+	// (A toast would double up the message.)
 })
 
 async function showToast(message: string, color: 'success' | 'danger' | 'warning' = 'danger') {

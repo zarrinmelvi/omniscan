@@ -68,6 +68,10 @@
 						Account already exists. Please sign in with your password or the Google button above.
 					</div>
 
+					<div v-if="googleDisconnected" class="banner-warning">
+						You previously disconnected Google from this account. Please sign in with your email and password instead.
+					</div>
+
 					<div v-if="resendSuccess" class="form-success">
 						Verification email sent! Check your inbox.
 					</div>
@@ -154,6 +158,7 @@ const router = useRouter()
 const googleCancelled = computed(() => route.query.google_cancelled === '1')
 const googleNoAccount = computed(() => route.query.oauth_error === 'account_not_found')
 const googleAccountExists = computed(() => route.query.oauth_error === 'account_exists')
+const googleDisconnected = computed(() => route.query.oauth_error === 'google_disconnected')
 const isGoogleSubmitting = ref(false)
 
 onMounted(() => {

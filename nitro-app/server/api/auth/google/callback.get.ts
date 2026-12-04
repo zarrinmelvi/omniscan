@@ -109,9 +109,19 @@ export default defineEventHandler(async (event) => {
                 return sendRedirect(event, `${OAUTH_FRONTEND_REGISTER}?oauth_pending=${encodeURIComponent(pendingToken)}`)
             }
 
-            // Scenario 2: LOGIN + no user — back to the login page with a
-            // clear error. No auto-redirect to /register; the user must
-            // consciously click "sign up".
+            // Scenario 2: LOGIN + no user — check if the account exists but
+            // has Google disconnected. Show a distinct error so the user knows
+            // to sign in with email/password instead.
+            const disconnectedUser = await prisma.user.findFirst({
+                where: { email, oauth_provider: null, deleted_at: null },
+                select: { id: true },
+            })
+            if (disconnectedUser) {
+                return sendRedirect(event, `${OAUTH_FRONTEND_FAILURE}?oauth_error=google_disconnected`)
+            }
+
+            // No account at all — back to the login page with a clear error.
+            // No auto-redirect to /register; the user must consciously click "sign up".
             return sendRedirect(event, `${OAUTH_FRONTEND_FAILURE}?oauth_error=account_not_found`)
         }
 

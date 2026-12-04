@@ -30,7 +30,16 @@ vi.mock('google-auth-library', () => ({
 vi.mock('../lib/prisma', () => {
 	const user = {
 		findUnique: vi.fn(async () => h.state.existing),
-		findFirst: vi.fn(async () => null),
+		// Return the existing user when the query matches oauth_provider + oauth_provider_id.
+		// This mirrors the production lookup: provider ID first, email fallback for register.
+		findFirst: vi.fn(async ({ where }: any) => {
+			const ex = h.state.existing
+			if (!ex) return null
+			if (where?.oauth_provider === ex.oauth_provider && where?.oauth_provider_id === ex.oauth_provider_id) {
+				return ex
+			}
+			return null
+		}),
 		update: vi.fn(async () => ({})),
 		updateMany: vi.fn(async () => ({ count: 0 })),
 	}
@@ -66,7 +75,7 @@ beforeEach(() => {
 	h.update.mockClear()
 	h.updateMany.mockClear()
 	h.state.query = {}
-	h.state.existing = { id: 7, email: 'exists@gmail.com', oauth_provider: null, avatar_base64: null, status: 'ACTIVE' }
+	h.state.existing = { id: 7, email: 'exists@gmail.com', oauth_provider: 'google', oauth_provider_id: 'gid-1', avatar_base64: null, status: 'ACTIVE' }
 })
 
 describe('parseGoogleState', () => {

@@ -48,14 +48,18 @@ export default defineEventHandler(async (event) => {
 		const googleId = payload.sub
 
 		// Look up by Google Provider ID first so a user who changed their
-		// OmniScan email is still found even though the JWT carries the old
-		// Gmail address.  Fall back to email for accounts that were created
-		// before the oauth_provider_id was stored (password accounts later
-		// linked to Google via the web flow, and fresh Google sign-ups whose
-		// ID is not yet stored).
+		// Look up by Google Provider ID so a user who changed their OmniScan email
+		// is still found even though the JWT carries the old Gmail address.
+		// Fallback by email is only used on the register path (to detect duplicates).
+		// On the login path we do NOT fall back to email — a user who disconnected
+		// Google (oauth_provider = null) must not be silently re-linked and logged in.
 		let user = await prisma.user.findFirst({
 			where: { oauth_provider: 'google', oauth_provider_id: googleId, deleted_at: null },
-		}) ?? await prisma.user.findUnique({ where: { email } })
+		})
+
+		if (!user && intent === 'register') {
+			user = await prisma.user.findUnique({ where: { email } }) ?? null
+		}
 
 		if (!user) {
 			if (intent !== 'register') {

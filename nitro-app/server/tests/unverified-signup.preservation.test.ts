@@ -102,7 +102,7 @@ const base = { first_name: 'Zar', last_name: 'Rin', password: 'Passw0rd!', gende
 const usernameArb = fc.stringMatching(/^[a-zA-Z0-9_]{4,15}$/)
 const verifiedUser = (over: any = {}) => ({
 	id: 1, name: 'V User', email: 'v@gmail.com', username: 'taken_name', email_verified: true, oauth_provider: null,
-	avatar_base64: null, status: 'ACTIVE', password: 'hashed', ...over,
+	oauth_provider_id: null, avatar_base64: null, status: 'ACTIVE', password: 'hashed', deleted_at: null, ...over,
 })
 
 beforeEach(() => {
@@ -199,7 +199,7 @@ describe('login', () => {
 
 describe('Google flows without register intent', () => {
 	it('verify.post logs in an existing user (including ARCHIVED) and returns a token', async () => {
-		h.state.users = [verifiedUser({ email: 'g@gmail.com', oauth_provider: 'google', status: 'ARCHIVED' })]
+		h.state.users = [verifiedUser({ email: 'g@gmail.com', oauth_provider: 'google', oauth_provider_id: 'gid-1', status: 'ARCHIVED' })]
 		h.state.body = { idToken: 'tok' }
 		const res: any = await googleVerifyHandler({} as any)
 		expect(res).toMatchObject({ success: true, requiresRegistration: false })
@@ -228,7 +228,7 @@ describe('Google flows without register intent', () => {
 	})
 
 	it('callback.get without register state redirects an existing user with oauth_token', async () => {
-		h.state.users = [verifiedUser({ email: 'g@gmail.com', oauth_provider: 'google' })]
+		h.state.users = [verifiedUser({ email: 'g@gmail.com', oauth_provider: 'google', oauth_provider_id: 'gid-1' })]
 		h.state.query = { code: 'abc' }
 		const url: any = await googleCallbackHandler({} as any)
 		expect(url).toContain('/tabs/home?oauth_token=')

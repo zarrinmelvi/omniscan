@@ -72,13 +72,20 @@ export default defineEventHandler(async (event) => {
         const { mobile: stateMobile, intent } = parseGoogleState(query.state)
 
         // 3. Find existing user.
-        // Look up by Google Provider ID first so a user who changed their
-        // OmniScan email is still found even though Google still reports the
-        // original Gmail address.  Fall back to email for accounts linked
-        // before oauth_provider_id was reliably stored.
+        // Primary: look up by Google Provider ID so a user who changed their
+        // OmniScan email is still found even though Google reports the original address.
+        // Fallback: look up by email, but ONLY to detect account conflicts on the
+        // register path. On the login path the email fallback is intentionally not
+        // used — a user who disconnected Google (oauth_provider = null) must not be
+        // re-linked and re-authenticated silently.
         let user = await prisma.user.findFirst({
             where: { oauth_provider: 'google', oauth_provider_id: profile.id, deleted_at: null },
-        }) ?? await prisma.user.findUnique({ where: { email } })
+        })
+
+        if (!user && intent === 'register') {
+            // For register: also check by email so we can detect an existing account.
+            user = await prisma.user.findUnique({ where: { email } }) ?? null
+        }
 
         if (!user) {
             if (intent === 'register') {
